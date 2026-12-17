@@ -14,7 +14,7 @@ const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[
    return {c,p}};
  const idle=async p=>{for(let i=0;i<90;i++){const n=await p.evaluate(async()=>(await driveQueue()).length);if(!n)return;await p.waitForTimeout(400)}};
  const M=await dev({...devices['iPhone 13']},'hsse7@octagonmaju.com.my','Masitah123');await M.p.waitForTimeout(1200);
- await M.p.click('[data-tab="list"]');await M.p.click('#btnNew');await M.p.fill('#f_site','PS Findings');await M.p.selectOption('#f_client','Shell');await M.p.fill('#f_work','Canopy');await M.p.selectOption('#f_auditBy','Masitah');
+ await M.p.evaluate(()=>document.querySelector('[data-tab="list"]').click());await M.p.click('#btnNew');await M.p.fill('#f_site','PS Findings');await M.p.selectOption('#f_client','Shell');await M.p.fill('#f_work','Canopy');await M.p.selectOption('#f_auditBy','Masitah');
  await M.p.evaluate(()=>document.querySelector('[data-secon="wah"][data-val="1"]').click());await M.p.waitForTimeout(200);
  await M.p.evaluate(()=>document.querySelector('[data-q="wah1"] [data-ans="N"]').click());await M.p.waitForTimeout(300);
  let [fc]=await Promise.all([M.p.waitForEvent('filechooser'),M.p.evaluate(()=>document.querySelector('[data-addph="q:wah1"]').click())]);await fc.setFiles(QA+'/big0.jpg');await M.p.waitForTimeout(2500);
@@ -35,13 +35,13 @@ const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[
  ok('Word has findings, comments, action, before/after headings',['Finding 1','Finding 2','No guardrail at canopy edge','Ladder not tied','Guardrail installed and inspected','BEFORE','AFTER','Closed','Open','PS Findings'].every(s=>x.includes(s)));
  ok('Word has before + after photos and the logo',media.length>=3,media.length+' images');
  const [pd]=await Promise.all([M.p.waitForEvent('download',{timeout:60000}),M.p.click('#btnDl')]);ok('PDF still downloads',pd.suggestedFilename().endsWith('.pdf'));
- await M.p.click('[data-tab="list"]');await M.p.waitForTimeout(500);
+ await M.p.evaluate(()=>document.querySelector('[data-tab="list"]').click());await M.p.waitForTimeout(500);
  await M.p.evaluate(()=>{for(const k in draftTimers){clearTimeout(draftTimers[k])}});await M.p.evaluate(()=>driveSend('audit',[...audits.values()].find(a=>a.site==='PS Findings').id));await M.p.waitForTimeout(1000);await idle(M.p);
  const st=JSON.parse(await (await fetch(GAS+'state')).text());const tj=JSON.stringify(st.tree);
  ok('Word findings report saved in the Drive audit folder',tj.includes('HSSE-Findings-PS-Findings')&&tj.includes('AFTER'));
  const t=st.tabs.find(x=>x.name==='Site Audits');ok('Sheet shows findings closed + Word link',JSON.stringify(t.rows[0]).includes('Findings report (Word)')&&JSON.stringify(t.rows).includes('1 / 2'));
  const S=await dev({viewport:{width:1300,height:900}},'shaifulsyazwan@octagonmaju.com.my','Start1234');await S.p.waitForTimeout(1500);await S.p.evaluate(async()=>{await pullSync()});
- await S.p.click('[data-tab="list"]');await S.p.locator('.row',{hasText:'PS Findings'}).click();await S.p.waitForTimeout(3000);
+ await S.p.evaluate(()=>document.querySelector('[data-tab="list"]').click());await S.p.locator('.row',{hasText:'PS Findings'}).click();await S.p.waitForTimeout(3000);
  ok('Other team member sees the after photo and action',(await S.p.textContent('#fdCard')).includes('Guardrail installed and inspected')&&await S.p.evaluate(()=>[...document.querySelectorAll('[data-fd="wah1"] .fd-col:last-child img')].some(i=>i.naturalWidth>0)));
  await S.p.fill('#fx_wah2','Ladder tied off');await S.p.locator('#fx_wah2').blur();await S.p.waitForTimeout(500);ok('…and can add the action for another finding',(await S.p.textContent('#fdCard')).includes('Updated by Shaiful'));
  ok('No script errors',errs.length===0,errs.slice(0,3).join('|'));

@@ -18,12 +18,12 @@ const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[
  const M=await dev({...devices['iPhone 13']},'hsse7@octagonmaju.com.my','Masitah123',async()=>{await IDB.set('hsse-audits',[{id:'olddraft',formId:'x',status:'draft',site:'PS Old Draft',client:'Petron',conductedOn:'2026-12-01',work:'Signage',auditBy:'Masitah',answers:{},secOn:{},sharingPhotos:[],sectionPhotos:{},createdAt:'2026-12-01T01:00:00Z',updatedAt:'2026-12-01T01:00:00Z'}])});
  await M.p.waitForTimeout(1500);await idle(M.p);
  // Masitah starts a new audit and leaves the form
- await M.p.click('[data-tab="list"]');await M.p.click('#btnNew');await M.p.fill('#f_site','PS Karak');await M.p.selectOption('#f_client','Shell');await M.p.fill('#f_work','Canopy light');await M.p.selectOption('#f_auditBy','Masitah');
+ await M.p.evaluate(()=>document.querySelector('[data-tab="list"]').click());await M.p.click('#btnNew');await M.p.fill('#f_site','PS Karak');await M.p.selectOption('#f_client','Shell');await M.p.fill('#f_work','Canopy light');await M.p.selectOption('#f_auditBy','Masitah');
  await M.p.evaluate(()=>document.querySelector('[data-secon="wah"][data-val="1"]').click());await M.p.waitForTimeout(200);await M.p.evaluate(()=>document.querySelector('[data-q="wah1"] [data-ans="Y"]').click());await M.p.waitForTimeout(1200);
  const [fc]=await Promise.all([M.p.waitForEvent('filechooser'),M.p.evaluate(()=>document.querySelector('[data-addph="share"]').click())]);await fc.setFiles(QA+'/big0.jpg');await M.p.waitForTimeout(3000);
- await M.p.click('[data-tab="list"]');await M.p.waitForTimeout(800);await idle(M.p);
+ await M.p.evaluate(()=>document.querySelector('[data-tab="list"]').click());await M.p.waitForTimeout(800);await idle(M.p);
  const S=await dev({viewport:{width:1300,height:900}},'shaifulsyazwan@octagonmaju.com.my','Start1234');await S.p.waitForTimeout(1500);await sync(S.p);
- await S.p.click('[data-tab="list"]');const lt=await S.p.textContent('.list');
+ await S.p.evaluate(()=>document.querySelector('[data-tab="list"]').click());const lt=await S.p.textContent('.list');
  ok('Shaiful sees the audit Masitah is doing (In progress)',lt.includes('PS Karak')&&lt.includes('In progress')&&lt.includes('started by Masitah'),lt.replace(/\s+/g,' ').slice(0,200));
  ok('Shaiful also sees Masitah\'s older draft from before the update',lt.includes('PS Old Draft'));
  await S.p.locator('.row',{hasText:'PS Karak'}).click();await S.p.waitForTimeout(400);
@@ -31,17 +31,17 @@ const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[
  // Masitah continues and submits
  await M.p.locator('.row',{hasText:'PS Karak'}).click();await M.p.waitForTimeout(300);ok('Masitah can still continue her own draft',await M.p.isVisible('#f_site'));
  await M.p.evaluate(()=>{const a=current;a.engineer='Johan';a.contractor='S&F';a.contractors=['S&F'];a.sigAuditor='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';SECTIONS.forEach(s=>{if(s.id!=='wah'){a.secOn=a.secOn||{};a.secOn[s.id]=false}});a.answers.wah2={v:'NA'};a.status='closed';a.closedAt=new Date().toISOString();saveNow().then(()=>driveSend('audit',a.id))});
- await M.p.waitForTimeout(1500);await idle(M.p);await sync(S.p);await S.p.click('[data-tab="list"]');
+ await M.p.waitForTimeout(1500);await idle(M.p);await sync(S.p);await S.p.evaluate(()=>document.querySelector('[data-tab="list"]').click());
  const row=S.p.locator('.row',{hasText:'PS Karak'});ok('After submit, Shaiful sees it Closed',(await row.textContent()).includes('Closed'));
  await row.click();await S.p.waitForTimeout(3000);ok('Submitted audit shows her photo',await S.p.evaluate(()=>[...document.querySelectorAll('.ph img')].some(i=>i.naturalWidth>0)));
  ok('Anyone can reopen a submitted audit',await S.p.isVisible('#btnEdit'));
  // Shaiful's own draft stays editable for him
- await S.p.click('[data-tab="list"]');await S.p.click('#btnNew');await S.p.fill('#f_site','PS Shaiful Draft');await S.p.waitForTimeout(1000);await S.p.click('[data-tab="list"]');
+ await S.p.evaluate(()=>document.querySelector('[data-tab="list"]').click());await S.p.click('#btnNew');await S.p.fill('#f_site','PS Shaiful Draft');await S.p.waitForTimeout(1000);await S.p.evaluate(()=>document.querySelector('[data-tab="list"]').click());
  await S.p.locator('.row',{hasText:'PS Shaiful Draft'}).click();ok('Own draft opens in the form',await S.p.isVisible('#f_site'));
- await idle(S.p);await sync(M.p);await M.p.click('[data-tab="list"]');ok('Masitah sees Shaiful\'s draft in progress',(await M.p.textContent('.list')).includes('PS Shaiful Draft'));
+ await idle(S.p);await sync(M.p);await M.p.evaluate(()=>document.querySelector('[data-tab="list"]').click());ok('Masitah sees Shaiful\'s draft in progress',(await M.p.textContent('.list')).includes('PS Shaiful Draft'));
  // production draft
- await M.p.click('[data-tab="pa"]');await M.p.click('#btnNew');await M.p.fill('#pa_sup','Haziq');await M.p.fill('#pa_area','Line 3');await M.p.click('#pa_draft');await M.p.waitForTimeout(400);await M.p.click('[data-tab="pa"]');await idle(M.p);
- await sync(S.p);await S.p.click('[data-tab="pa"]');ok('Production audit drafts are shared too',(await S.p.textContent('.list')).includes('Line 3')&&(await S.p.textContent('.list')).includes('In progress'));
+ await M.p.evaluate(()=>document.querySelector('[data-tab="pa"]').click());await M.p.click('#btnNew');await M.p.fill('#pa_sup','Haziq');await M.p.fill('#pa_area','Line 3');await M.p.click('#pa_draft');await M.p.waitForTimeout(400);await M.p.evaluate(()=>document.querySelector('[data-tab="pa"]').click());await idle(M.p);
+ await sync(S.p);await S.p.evaluate(()=>document.querySelector('[data-tab="pa"]').click());ok('Production audit drafts are shared too',(await S.p.textContent('.list')).includes('Line 3')&&(await S.p.textContent('.list')).includes('In progress'));
  await S.p.locator('.row',{hasText:'Line 3'}).click();ok('…and open read-only',await S.p.isVisible('#paPdf')&&!(await S.p.isVisible('#paEdit'))&&!(await S.p.isVisible('#paCont')));
  const st=JSON.parse(await (await fetch(GAS+'state')).text());const t=st.tabs.find(x=>x.name==='Site Audits');
  ok('Drafts do not create Drive folders or Sheet rows',!JSON.stringify(t.rows).includes('PS Shaiful Draft')&&JSON.stringify(t.rows).includes('PS Karak'));

@@ -25,10 +25,10 @@ const findFolder=(t,name)=>{if(t.name===name)return t;for(const k of t.kids){con
  await p.fill('#ac_new','Safety2026!');await p.fill('#ac_new2','Safety2026!');await p.click('#ac_go');await p.waitForTimeout(800);ok('Password changed',(await p.textContent('#toast')).includes('Password changed'));
  let s=await state();ok('Users sheet keeps only a secure hash, not the password',!rows(s,'Users').includes('Start1234')&&!rows(s,'Users').includes('Safety2026'));
  // task
- await p.click('[data-tab="tasks"]');await p.click('#btnNew');await p.fill('#t_title','Inspect extinguishers');await p.selectOption('#t_who','Ridzuan');await p.fill('#t_due','2026-12-01');await p.click('#t_save');await p.waitForTimeout(2500);
+ await p.evaluate(()=>document.querySelector('[data-tab="tasks"]').click());await p.click('#btnNew');await p.fill('#t_title','Inspect extinguishers');await p.selectOption('#t_who','Ridzuan');await p.fill('#t_due','2026-12-01');await p.click('#t_save');await p.waitForTimeout(2500);
  s=await state();ok('Task copied to the Sheet with "Saved by" name',rows(s,'Task Updates').includes('Inspect extinguishers')&&rows(s,'Task Updates').includes('Shaiful Syazwan'));
  // toolbox with photos
- await p.click('[data-tab="tb"]');await p.click('#btnNew');await p.fill('#tb_by','Ridzuan');await p.fill('#tb_loc','Bay 2');await p.fill('[data-pt="0"]','=HYPERLINK("x") hot work');
+ await p.evaluate(()=>document.querySelector('[data-tab="tb"]').click());await p.click('#btnNew');await p.fill('#tb_by','Ridzuan');await p.fill('#tb_loc','Bay 2');await p.fill('[data-pt="0"]','=HYPERLINK("x") hot work');
  const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.click('#tb_add')]);await fc.setFiles([0,1,2].map(i=>QA+`/big${i}.jpg`));await p.waitForTimeout(6000);
  await p.click('#tb_save');await p.waitForFunction(()=>document.querySelector('.drivechip.ok'),null,{timeout:60000}).catch(()=>{});
  s=await state();let tbF=findFolder(s.tree,'Toolbox Meetings');let rec=tbF.kids[0]&&tbF.kids[0].kids[0];
@@ -45,26 +45,26 @@ const findFolder=(t,name)=>{if(t.name===name)return t;for(const k of t.kids){con
    pas.set(r.id,r);await IDB.set('hsse-production',[...pas.values()]);driveSend('production','pa1')});
  await p.waitForTimeout(8000);s=await state();ok('Production audit: PDF in Production Audits folder + Sheet row with total and low marks',!!findFolder(s.tree,'2026-11-20 Line 2')&&!!tab(s,'Production Audits')&&rows(s,'Production Audits').includes('Cable loose')&&rows(s,'Production Audits').includes('62'));
  // delete
- await p.click('[data-tab="tb"]');await p.click('.tbrow');await p.click('#tbEdit');await p.click('#tb_del');await p.click('#mOk');await p.waitForTimeout(4000);
+ await p.evaluate(()=>document.querySelector('[data-tab="tb"]').click());await p.click('.tbrow');await p.click('#tbEdit');await p.click('#tb_del');await p.click('#mOk');await p.waitForTimeout(4000);
  s=await state();ok('Delete marks the row Deleted and removes the folder',rows(s,'Toolbox Meetings').includes('Deleted')&&findFolder(s.tree,'Toolbox Meetings').kids[0].kids.length===0);
  // offline
- await c.setOffline(true);await p.click('[data-tab="tasks"]');await p.click('#btnNew');await p.fill('#t_title','No signal task');await p.selectOption('#t_who','Masitah');await p.fill('#t_due','2026-12-02');await p.click('#t_save');await p.waitForTimeout(3000);
+ await c.setOffline(true);await p.evaluate(()=>document.querySelector('[data-tab="tasks"]').click());await p.click('#btnNew');await p.fill('#t_title','No signal task');await p.selectOption('#t_who','Masitah');await p.fill('#t_due','2026-12-02');await p.click('#t_save');await p.waitForTimeout(3000);
  const offOk=(await p.textContent('.list')).includes('No signal task');s=await state();const before=rows(s,'Task Updates').includes('No signal task');
  await c.setOffline(false);await p.evaluate(()=>window.dispatchEvent(new Event('online')));await p.waitForTimeout(5000);s=await state();
  ok('No signal: saved on phone, uploads when signal returns',offOk&&!before&&rows(s,'Task Updates').includes('No signal task'));
  // stays signed in
- await p.reload();await p.waitForTimeout(1200);ok('Stays signed in after closing and reopening the app',await p.isVisible('.tabs')&&!(await p.isVisible('#li_email')));
+ await p.reload();await p.waitForTimeout(1200);ok('Stays signed in after closing and reopening the app',await p.isVisible('#meBtn')&&!(await p.isVisible('#li_email')));
  // second phone
- const P2=await phone();await signIn(P2.p,'hsse7@octagonmaju.com.my','Masitah123');await P2.p.click('[data-tab="tasks"]');await P2.p.click('#btnNew');
+ const P2=await phone();await signIn(P2.p,'hsse7@octagonmaju.com.my','Masitah123');await P2.p.evaluate(()=>document.querySelector('[data-tab="tasks"]').click());await P2.p.click('#btnNew');
  await P2.p.fill('#t_title','From Masitah phone');await P2.p.selectOption('#t_who','Masitah');await P2.p.fill('#t_due','2026-12-03');await P2.p.click('#t_save');await P2.p.waitForTimeout(3000);
  s=await state();ok('Second member uploads to the same Sheet under her name',rows(s,'Task Updates').includes('From Masitah phone')&&rows(s,'Task Updates').includes('Masitah'));
  // blocked user
- await admin('hsse7@octagonmaju.com.my','No','Active');await P2.p.click('[data-tab="tasks"]');await P2.p.click('.task');await P2.p.fill('#t_pctN','50');await P2.p.click('#t_save');await P2.p.waitForTimeout(3000);
+ await admin('hsse7@octagonmaju.com.my','No','Active');await P2.p.evaluate(()=>document.querySelector('[data-tab="tasks"]').click());await P2.p.click('.task');await P2.p.fill('#t_pctN','50');await P2.p.click('#t_save');await P2.p.waitForTimeout(3000);
  ok('Blocked member (Active = No) is signed out on next upload',await P2.p.isVisible('#li_email')&&(await P2.p.textContent('#li_msg')).includes('sign in again'));
  await signIn(P2.p,'hsse7@octagonmaju.com.my','Masitah123');ok('Blocked member cannot sign in',(await P2.p.textContent('#li_msg')).includes('not correct'));
  for(let i=0;i<5;i++)await signIn(P2.p,'hsse7@octagonmaju.com.my','bad'+i,false);ok('Too many wrong tries are slowed down',(await P2.p.textContent('#li_msg')).includes('Too many'));
  // send all + sign out
- await p.click('#btnDrive');await p.click('#dr_all');await p.waitForTimeout(10000);s=await state();
+ await p.click('#meBtn');await p.click('#dr_all');await p.waitForTimeout(10000);s=await state();
  ok('"Send all records again" updates rows without duplicates',tab(s,'Task Updates').rows.length===4&&tab(s,'Site Audits').rows.length===2,`tasks ${tab(s,'Task Updates').rows.length} audits ${tab(s,'Site Audits').rows.length}`);
  await p.click('#ac_out');await p.click('#mOk');await p.waitForTimeout(500);ok('Sign out returns to sign-in; records kept on phone',await p.isVisible('#li_email')&&(await p.evaluate(async()=>((await IDB.get('hsse-tasks'))||[]).length))===2);
  ok('No script errors',errs.length===0,errs.slice(0,3).join(' | '));

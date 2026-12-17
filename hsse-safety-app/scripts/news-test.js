@@ -8,7 +8,7 @@ const srv=http.createServer((q,r)=>{if(q.url.startsWith('/drive-config.js')){r.w
  for(const [name,opt] of [['phone',{...devices['iPhone 13']}],['desktop',{viewport:{width:1366,height:900}}]]){
   const c=await b.newContext(opt);await c.addInitScript(()=>{window.HSSE_DRIVE_TEST=true});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
   await p.goto('http://localhost:8773/');await p.waitForSelector('#li_email');await p.fill('#li_email','hsse10@octagonmaju.com.my');await p.fill('#li_pw',name==='phone'?'Ridzuan123':'Ridzuan2026');await p.click('#li_go');await p.waitForTimeout(1500);
-  if(await p.isVisible('#ac_old')){await p.fill('#ac_old','Ridzuan123');await p.fill('#ac_new','Ridzuan2026');await p.fill('#ac_new2','Ridzuan2026');await p.click('#ac_go');await p.waitForTimeout(500);await p.click('[data-tab="dash"]')}
+  if(await p.isVisible('#ac_old')){await p.fill('#ac_old','Ridzuan123');await p.fill('#ac_new','Ridzuan2026');await p.fill('#ac_new2','Ridzuan2026');await p.click('#ac_go');await p.waitForTimeout(500);await p.evaluate(()=>document.querySelector('[data-tab="dash"]').click())}
   await p.waitForSelector('.news li',{timeout:15000}).catch(()=>{});
   ok(`${name}: news section shows headlines`,(await p.locator('.news li').count())===6,String(await p.locator('.news li').count()));
   if(name==='phone'){
@@ -24,7 +24,7 @@ const srv=http.createServer((q,r)=>{if(q.url.startsWith('/drive-config.js')){r.w
    await c.setOffline(true);await c2p.evaluate(()=>{news={items:[],updated:"",state:"idle",err:""};newsAsked=0;loadNews(true)});await c2p.waitForTimeout(1500);
    ok('No signal: last saved news still shown',(await c2p.locator('.news li').count())===6&&(await c2p.textContent('#newsCard')).includes('No internet'));
    await c.setOffline(false);
-  } else {ok('News sits above the filters and counters',await p.evaluate(()=>{const n=document.getElementById('newsCard'),k=document.querySelector('.kpis'),f=document.querySelector('.dash-filters');return !!(n.compareDocumentPosition(k)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(n.compareDocumentPosition(f)&Node.DOCUMENT_POSITION_FOLLOWING)}));await p.screenshot({path:QA+'/news-top.png'})}
+  } else {ok('News sits above the filters and counters',await p.evaluate(()=>{const n=document.getElementById('newsCard'),k=document.querySelector('.ckpis'),f=document.querySelector('.dash-filters');return !!(n.compareDocumentPosition(k)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(n.compareDocumentPosition(f)&Node.DOCUMENT_POSITION_FOLLOWING)}));await p.screenshot({path:QA+'/news-top.png'})}
  }
  ok('No script errors',errs.length===0,errs.slice(0,2).join('|'));
  console.log(`${res.filter(Boolean).length}/${res.length} passed`);await b.close();srv.close()})().catch(e=>{console.error('CRASH',e);process.exit(1)});

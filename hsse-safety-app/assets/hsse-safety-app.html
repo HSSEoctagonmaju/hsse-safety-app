@@ -404,9 +404,144 @@ h2{font-size:20px;text-transform:uppercase;letter-spacing:.05em}
 .modal .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;max-width:calc(100% - 32px)}
 @media (prefers-reduced-motion:no-preference){.btn,.row,.ans button{transition:background .12s,border-color .12s}}
+
+/* ===== new shell: sidebar + top bar + bottom bar (v2 dashboard) ===== */
+:root{--side-w:236px}
+.tabs.side{display:flex;position:fixed;inset:0 auto 0 0;width:var(--side-w);background:linear-gradient(180deg,#00008B 0%,#00006a 100%);border:0;color:#fff;z-index:20;flex-direction:column;padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px));overflow-y:auto}
+.side-logo{background:#fff;border-radius:10px;padding:8px 10px;display:flex;align-items:center;gap:8px;margin:0 2px 18px}
+.side-logo{justify-content:center;padding:10px}.side-logo img{height:40px;width:auto}.side-logo span{display:none!important}
+.side-logo span{font-family:var(--f-display);font-weight:700;color:#00008B;font-size:17px;line-height:1.05}
+.side-logo small{display:block;font-family:var(--f-body);font-weight:600;font-size:11px;color:#4b5a68}
+.side-sep{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.5);margin:14px 12px 6px;font-weight:700}
+.tabs.side button{display:flex;align-items:center;gap:12px;border:0;background:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:8px;cursor:pointer;text-align:left;width:100%;margin:1px 0}
+.tabs.side button:hover{background:rgba(255,255,255,.08)}
+.tabs.side button[aria-current="true"]{background:#2a62e8;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.side .ic{width:20px;height:20px;flex:none}
+.side-foot{margin-top:auto;padding:14px 12px 0;font-size:12px;color:rgba(255,255,255,.55)}
+.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bar{border-bottom:1px solid var(--line);box-shadow:0 1px 3px rgba(16,24,40,.06)}
+.bar-in{max-width:none!important}
+.hb{border:0;background:none;padding:8px;border-radius:8px;cursor:pointer;color:var(--ink);display:grid;place-items:center;position:relative}
+.hb:hover{background:var(--surface-2)}
+.hb .ic{width:24px;height:24px}
+.hb b{position:absolute;top:1px;right:0;min-width:18px;height:18px;border-radius:9px;background:#e02424;color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px}
+.co{font-weight:600;color:var(--ink-2);font-size:14px;display:flex;gap:6px;align-items:center;white-space:nowrap}.co .ic{width:20px;height:20px}
+.me{display:flex;align-items:center;gap:10px;border:0;background:none;cursor:pointer;padding:4px 6px;border-radius:10px;text-align:left;color:var(--ink)}
+.me:hover{background:var(--surface-2)}
+.av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#2a62e8,#00008B);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.me-t b{display:block;font-size:14px;line-height:1.2}.me-t small{color:var(--ink-2);font-size:12px}
+#btnDrive{display:none!important}
+.scrim{display:none}
+.bnav{display:none}
+body:has(.tabs[hidden]) .hb,body:has(.tabs[hidden]) .me,body:has(.tabs[hidden]) .co{display:none!important}
+.tabs[hidden]~.bnav,.tabs[hidden]~.scrim{display:none!important}
+@media (min-width:1000px){
+  body{padding-left:var(--side-w)}
+  .bar .hdr-chip,.bar .logo{display:none}
+  body.side-min{--side-w:76px}
+  .side-min .tabs.side button span,.side-min .side-logo span,.side-min .side-sep,.side-min .side-foot{display:none}
+  .side-min .side-logo{padding:6px;justify-content:center}.side-min .side-logo img{height:24px}
+  .side-min .tabs.side button{justify-content:center}
+}
+@media (max-width:999px){
+  .tabs.side{transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.35);visibility:hidden}
+  body.drawer .tabs.side{transform:none;visibility:visible}
+  body.drawer .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:19}
+  .co{display:none}
+}
+@media (max-width:759px){
+  .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 10px rgba(16,24,40,.08)}
+  .bnav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--ink-3);padding:4px 0;cursor:pointer;position:relative}
+  .bnav button[aria-current="true"]{color:var(--brand-fg)}
+  .bnav .ic{width:24px;height:24px}
+  .bnav b{position:absolute;top:0;left:calc(50% + 4px);min-width:17px;height:17px;border-radius:9px;background:#e02424;color:#fff;font-size:10px;display:grid;place-items:center;padding:0 4px}
+  .me-t,.bar #hbBell{display:none}
+  body[data-view="form"] .bnav,body[data-view="paedit"] .bnav,body[data-view="task"] .bnav,body[data-view="tbedit"] .bnav{display:none}
+}
+@media (max-width:520px){.bar-in{gap:8px!important}.bar:has(#btnHome:not([hidden])) .me{display:none}.hb{padding:6px}}
+@media (max-width:420px){.bar:has(#btnHome:not([hidden])) .hdr-chip{display:none}}
+/* dashboard v2 */
+.dash2{display:flex;flex-direction:column;gap:16px}
+.hero{position:relative;border-radius:16px;overflow:hidden;color:#fff;min-height:220px;padding:30px 34px;display:flex;flex-direction:column;justify-content:center;background:#00008B}
+.hero .hero-bg{position:absolute;inset:0;width:100%;height:100%}
+.hero>div{position:relative;max-width:560px}
+.hero h1{font-family:var(--f-display);font-size:54px;line-height:1;margin:0;letter-spacing:.5px;color:#fff}
+.hero p{margin:8px 0 0;font-size:21px;line-height:1.25}
+.hero i{display:block;width:60px;height:4px;border-radius:2px;background:#22c55e;margin:16px 0 10px}
+.hero em{font-size:18px;font-weight:500}
+.ckpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ck{border:0;border-radius:14px;color:#fff;padding:16px;display:flex;gap:14px;align-items:center;cursor:pointer;text-align:left;box-shadow:0 4px 14px rgba(16,24,40,.14);min-width:0}
+.ck:hover{filter:brightness(1.06)}
+.ck .ico{width:52px;height:52px;border-radius:12px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
+.ck .ico .ic{width:28px;height:28px}
+.ck .t{font-weight:700;font-size:15px;line-height:1.2}.ck .t small{display:block;font-weight:500;opacity:.88;font-size:12px}
+.ck .v{font-family:var(--f-display);font-size:34px;line-height:1;margin-top:6px;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px}
+.ck .v small{font-family:var(--f-body);font-size:12px;font-weight:600;opacity:.95}
+.ck.c1{background:linear-gradient(135deg,#2477f5,#0b3fc9)}.ck.c2{background:linear-gradient(135deg,#25a75c,#13803f)}.ck.c3{background:linear-gradient(135deg,#f7a614,#e8780b)}.ck.c4{background:linear-gradient(135deg,#9061f4,#6a3bd6)}
+@media(max-width:1180px){.ckpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.drow{display:grid;gap:16px;grid-template-columns:minmax(0,1.6fr) minmax(0,1.1fr) minmax(0,.8fr)}
+.drow.two{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media(max-width:1180px){.drow{grid-template-columns:1fr 1fr}.drow .span2{grid-column:1/-1}}
+@media(max-width:759px){.drow,.drow.two{grid-template-columns:1fr}}
+.dc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0;box-shadow:0 1px 3px rgba(16,24,40,.05)}
+.dc-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.dc-h h3{margin:0;font-size:16px;display:flex;gap:8px;align-items:center}.dc-h h3 .ic{width:20px;height:20px;color:var(--brand-fg)}
+.dc-h select{padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-size:13px}
+.lnk{border:0;background:none;color:var(--brand-fg);font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:2px;padding:4px}
+.lnk .ic{width:16px;height:16px}
+.dn{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.dn svg{width:150px;height:150px;flex:none}
+.dn-leg{display:flex;flex-direction:column;gap:10px;font-size:14px;flex:1;min-width:140px}
+.dn-leg span{display:flex;align-items:center;gap:8px}.dn-leg i{width:10px;height:10px;border-radius:50%;flex:none}.dn-leg b{margin-left:auto;font-variant-numeric:tabular-nums}
+.big{font-family:var(--f-display);font-size:60px;line-height:1;color:var(--brand-fg);text-align:center;margin-top:8px}
+.big+div{text-align:center;font-weight:700;color:#1e6ff2;font-size:18px}
+.note{display:flex;gap:8px;align-items:center;border-radius:10px;padding:10px;font-size:13px;margin-top:14px;font-weight:600}
+.note .ic{width:20px;height:20px;flex:none}.note.ok{background:#dcfce7;color:#166534}.note.bad{background:#fee2e2;color:#991b1b}
+.ts{display:flex;justify-content:space-around;margin-top:12px;font-size:12px;color:var(--ink-2);text-align:center}.ts b{display:block;font-size:18px;color:var(--ink)}
+.act{display:flex;gap:12px;align-items:center;padding:10px 2px;border:0;border-top:1px solid var(--line);cursor:pointer;background:none;width:100%;text-align:left;color:var(--ink)}
+.act:first-child{border-top:0}.act:hover{background:var(--surface-2)}
+.act .ai{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}.act .ai .ic{width:18px;height:18px}
+.act .at{flex:1;min-width:0}.act .at b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.act .at small{color:var(--ink-2);font-size:12px}
+.sp-pill{font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;white-space:nowrap}
+.sp-ok{background:#dcfce7;color:#166534}.sp-wait{background:#fef3c7;color:#92400e}.sp-run{background:#dbeafe;color:#1e40af}.sp-bad{background:#fee2e2;color:#991b1b}
+.cal-wrap{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:14px;align-items:start}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal .dh{font-size:12px;font-weight:700;color:var(--ink-2);padding:4px 0}
+.cal button{border:0;background:none;border-radius:8px;padding:7px 0 10px;cursor:pointer;font-size:14px;position:relative;color:var(--ink);font-variant-numeric:tabular-nums}
+.cal button:hover{background:var(--surface-2)}
+.cal button.out{color:var(--ink-3);opacity:.55}
+.cal button.today{background:#2a62e8;color:#fff;font-weight:700}
+.cal button.sel{box-shadow:inset 0 0 0 2px #2a62e8}
+.cal .dots{display:flex;gap:2px;justify-content:center;position:absolute;left:0;right:0;bottom:3px}
+.cal .dots i{width:5px;height:5px;border-radius:50%}
+.cal-leg{display:flex;flex-direction:column;gap:9px;font-size:13px;padding-top:30px}
+.cal-leg span{display:flex;gap:8px;align-items:center}.cal-leg i{width:10px;height:10px;border-radius:50%;flex:none}
+.cal-nav{display:flex;align-items:center;gap:4px;font-weight:700}
+.cal-nav button{border:0;background:none;cursor:pointer;padding:4px;border-radius:6px;color:var(--ink)}.cal-nav .ic{width:18px;height:18px}
+.cal-day{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+@media(max-width:560px){.cal-wrap{grid-template-columns:1fr}.cal-leg{flex-direction:row;flex-wrap:wrap;padding-top:0}}
+.only-phone{display:none}
+@media(max-width:759px){.only-phone{display:block}.only-wide{display:none!important}
+  .ck{padding:12px;gap:10px}.ck .ico{width:40px;height:40px}.ck .ico .ic{width:22px;height:22px}.ck .v{font-size:28px}.ck .t{font-size:13px}
+  .wrap{padding-bottom:110px}}
+.welcome{border-radius:16px;overflow:hidden;position:relative;border:1px solid var(--line);padding:16px;display:flex;gap:14px;align-items:center;min-height:100px;background:var(--surface)}
+.welcome .hero-bg{position:absolute;inset:0;width:100%;height:100%;opacity:.16}
+.welcome>*{position:relative}
+.welcome .av{width:58px;height:58px;font-size:20px;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.welcome small{color:var(--ink-2);display:block}.welcome b{display:block;font-size:21px;color:var(--brand-fg);line-height:1.15}
+.zero{border:0;width:100%;border-radius:14px;background:linear-gradient(135deg,#25a75c,#13803f);color:#fff;display:flex;align-items:center;gap:14px;padding:16px;margin-top:12px;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(19,128,63,.25)}
+.zero>.ic{width:44px;height:44px;flex:none}.zero b{display:block;font-size:18px}.zero span{flex:1}.zero .ic:last-child{width:22px;height:22px}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.app{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink);text-align:center;line-height:1.15}
+.app i{width:48px;height:48px;border-radius:50%;display:grid;place-items:center}.app .ic{width:24px;height:24px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sum button{border:0;border-radius:12px;padding:12px 6px;text-align:center;background:var(--surface-2);cursor:pointer;color:var(--ink)}
+.sum b{display:block;font-family:var(--f-display);font-size:26px;line-height:1.1}.sum small{font-size:12px;color:var(--ink-2)}
+.dash-more h2{font-size:18px;margin:6px 0 0}
 </style>
 
 <header class="bar"><div class="bar-in">
+  <button class="hb" id="hbMenu" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <span class="hdr-chip"><img id="hdrLogo" alt="Octagon" width="132" height="41"></span>
   <div class="logo">HSSE Safety<small>Safety Department</small></div>
   <div class="sp"></div>
@@ -414,21 +549,17 @@ h2{font-size:20px;text-transform:uppercase;letter-spacing:.05em}
   <button class="btn" id="btnHome" hidden>All audits</button>
   <button class="btn" id="btnDrive" hidden title="Account and Google Drive">Account</button>
   <button class="btn primary" id="btnNew">+ New audit</button>
+  <span class="co"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-2v18M12 8h8v13M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2M3 21h18"/></svg>Octagon Maju Sdn Bhd</span>
+  <button class="hb" id="hbBell" aria-label="Notifications"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21a2 2 0 0 0 4 0"/></svg><b data-bellc hidden></b></button>
+  <button class="me" id="meBtn" aria-label="Account"><span class="av" id="meAv">HS</span><span class="me-t"><b id="meName">HSSE Team</b><small>HSSE · Safety Department</small></span></button>
 </div></header>
 
-<nav class="tabs" aria-label="Sections"><div class="tabs-in">
-  <button data-tab="dash" aria-current="true">Dashboard</button>
-  <button data-tab="mv" aria-current="false">Movement planning</button>
-  <button data-tab="plan" aria-current="false">HSSE Plan</button>
-  <button data-tab="list" aria-current="false">Site audits</button>
-  <button data-tab="tasks" aria-current="false">Task updates</button>
-  <button data-tab="tb" aria-current="false">Toolbox meeting</button>
-  <button data-tab="pa" aria-current="false">Production audit</button>
-</div></nav>
+<nav class="tabs side" aria-label="Sections"><div class="side-logo"><img id="sideLogo" alt="Octagon"><span>HSSE Safety<small>Safety Department</small></span></div><button data-tab="dash" aria-current="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></button><div class="side-sep">Planning</div><button data-tab="mv" aria-current="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8 13h3M13 13h3M8 16.5h3"/></svg><span>Movement planning</span></button><button data-tab="plan" aria-current="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M12 11.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6"/></svg><span>HSSE Plan</span></button><div class="side-sep">Inspections &amp; records</div><button data-tab="list" aria-current="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6v3H9zM7.5 5H5v16h14V5h-2.5M9 13l2 2 4-4"/></svg><span>Site audits</span></button><button data-tab="tasks" aria-current="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L8 4.5M3.5 12l1.5 1.5L8 10.5M3.5 18l1.5 1.5L8 16.5"/></svg><span>Task updates</span></button><button data-tab="tb" aria-current="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l6 4V6L7 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg><span>Toolbox meeting</span></button><button data-tab="pa" aria-current="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l6 4v-4l6 4V5h6v16zM7 17.5h2M12 17.5h2M17 17.5h2"/></svg><span>Production audit</span></button><div class="side-foot">Zero Accident, Our Commitment</div></nav><div class="scrim" id="scrim"></div>
 <main class="wrap" id="app"></main>
 <div id="scorebar" class="scorebar" hidden></div>
 <div id="modal" hidden></div>
 <div id="toast" class="toast" hidden></div>
+<nav class="bnav" aria-label="Quick menu"><button data-tab="dash" aria-current="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button><button data-tab="list" aria-current="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6v3H9zM7.5 5H5v16h14V5h-2.5M9 13l2 2 4-4"/></svg>Audits</button><button data-tab="tasks" aria-current="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L8 4.5M3.5 12l1.5 1.5L8 10.5M3.5 18l1.5 1.5L8 16.5"/></svg>Tasks</button><button id="bnBell"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21a2 2 0 0 0 4 0"/></svg>Alerts<b data-bellc hidden></b></button><button id="bnMenu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu</button></nav>
 
 <script>
 /* ============ CHECKLIST (from HSSE Site Audit Report form) ============ */
@@ -662,6 +793,48 @@ function photosHTML(list,key,editable){
 }
 function hydratePhotos(root){root.querySelectorAll("img[data-ph]").forEach(async img=>{try{const p=JSON.parse(img.dataset.ph);img.src=await photoSrc(p)}catch(e){}})}
 
+
+const ICONS={home:"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",week:"M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8 13h3M13 13h3M8 16.5h3",
+ target:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M12 11.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6",
+ clip:"M9 3.5h6v3H9zM7.5 5H5v16h14V5h-2.5M9 13l2 2 4-4",tasks:"M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L8 4.5M3.5 12l1.5 1.5L8 10.5M3.5 18l1.5 1.5L8 16.5",
+ tbm:"M3 10v4h4l6 4V6L7 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11",factory:"M3 21V10l6 4v-4l6 4V5h6v16zM7 17.5h2M12 17.5h2M17 17.5h2",
+ bell:"M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21a2 2 0 0 0 4 0",user:"M12 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8M4.5 21a7.5 7.5 0 0 1 15 0",menu:"M4 6h16M4 12h16M4 18h16",
+ cal:"M4 5h16v15H4zM4 9h16M8 3v4M16 3v4",shield:"M12 3l8 3v6c0 5-3.5 8-8 9c-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5",
+ alert:"M12 3.5L21.5 20h-19zM12 10v4.5M12 17.4v.2",cloud:"M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1 0 8z",search:"M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M20 20l-4-4",
+ trend:"M4 19h16M5 15l4-5 4 3 6-7",chev:"M9 6l6 6-6 6",chevl:"M15 6l-6 6 6 6",build:"M4 21V5l8-2v18M12 8h8v13M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2M3 21h18",
+ check:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M8 12l3 3 5-5.5",star:"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z",
+ pie:"M12 3v9h9A9 9 0 1 1 12 3M15 3.5A9 9 0 0 1 20.5 9H15z",clock:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2"};
+function ic(n,cls=""){return `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`}
+function whoName(){return (typeof session!=="undefined"&&session?.name)||""}
+function initials(n){return (n||"HSSE").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join("")||"HS"}
+/* plant skyline illustration for the banner (no external image) */
+function heroSvg(){
+  let tow="";[[640,70,18,150],[690,40,22,180],[742,90,16,130],[800,55,26,165],[870,100,14,120],[920,30,20,190],[975,80,24,140]].forEach(([x,y,w,h],i)=>{
+    tow+=`<rect x="${x}" y="${y}" width="${w}" height="${h+60}" rx="3" fill="rgba(255,255,255,${.10+(i%3)*.04})"/>`;
+    for(let k=y+18;k<y+h;k+=26)tow+=`<rect x="${x-4}" y="${k}" width="${w+8}" height="4" rx="2" fill="rgba(255,255,255,.18)"/>`;});
+  return `<svg class="hero-bg" viewBox="0 0 1100 260" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+   <defs><linearGradient id="hg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#00008B"/><stop offset=".55" stop-color="#0b2fa8"/><stop offset="1" stop-color="#2a62e8"/></linearGradient>
+   <radialGradient id="hs" cx=".78" cy=".1" r=".6"><stop offset="0" stop-color="rgba(255,255,255,.35)"/><stop offset="1" stop-color="rgba(255,255,255,0)"/></radialGradient></defs>
+   <rect width="1100" height="260" fill="url(#hg)"/><rect width="1100" height="260" fill="url(#hs)"/>
+   ${tow}
+   <path d="M560 260V200h60v-30h40v30h120v-20h50v20h90v-40h30v40h150v60z" fill="rgba(255,255,255,.12)"/>
+   <ellipse cx="1030" cy="215" rx="55" ry="16" fill="rgba(255,255,255,.14)"/><rect x="975" y="170" width="110" height="45" fill="rgba(255,255,255,.12)"/>
+   <path d="M600 150h420M640 120h330" stroke="rgba(255,255,255,.16)" stroke-width="3"/>
+   <g transform="translate(905 92)" opacity=".9"><path d="M0 48a46 46 0 0 1 92 0z" fill="#f5c02a"/><rect x="-8" y="46" width="108" height="10" rx="5" fill="#f5c02a"/><rect x="40" y="2" width="12" height="44" rx="6" fill="#e0a800"/></g>
+  </svg>`;
+}
+let calM=localDT(new Date()).slice(0,7),calSel="";
+function notifList(){const n=whoName();const mine=[...tasks.values()].filter(t=>t.status!=="C"&&(!n||!AUDITORS.includes(n)||t.assignee===n));
+  const lim=Date.now()+2*864e5;return mine.filter(t=>isOverdue(t)||(dueDate(t)&&dueDate(t).getTime()<=lim)).sort((a,b)=>(dueDate(a)||0)-(dueDate(b)||0))}
+function refreshShell(){
+  const n=whoName();const cnt=notifList().length;
+  document.querySelectorAll("[data-bellc]").forEach(b=>{b.textContent=cnt>9?"9+":cnt;b.hidden=!cnt});
+  if($("#meName"))$("#meName").textContent=n||"HSSE Team";if($("#meAv"))$("#meAv").textContent=initials(n);
+}
+function showNotifs(){const l=notifList();
+  confirmBox("Notifications",l.length?`<div>${l.map(t=>`<button class="act" data-ntask="${t.id}"><span class="ai" style="background:${isOverdue(t)?"#e02424":"#f59e0b"}">${ic("clock")}</span><span class="at"><b>${esc(t.title)}</b><small>${esc(t.assignee||"–")} · due ${fmtD(t.due)}${t.dueTime?" "+fmtTime(t.dueTime):""}</small></span><span class="sp-pill ${isOverdue(t)?"sp-bad":"sp-wait"}">${isOverdue(t)?"Overdue":"Due soon"}</span></button>`).join("")}</div>`:`<div class="muted">No overdue tasks or tasks due in the next 2 days.</div>`,"Open task updates",()=>{taskFilter={st:"open",who:"",pr:"",q:""};go("tasks")});
+  document.querySelectorAll("[data-ntask]").forEach(b=>b.onclick=()=>{$("#modal").hidden=true;$("#modal").innerHTML="";curTask=structuredClone(tasks.get(b.dataset.ntask));go("task")});
+}
 /* ============ STATE / ROUTING ============ */
 let view="list", current=null, listFilter={q:"",st:"all"};
 function newAudit(){
@@ -676,7 +849,7 @@ function go(v,id){
   if((view==="form"||view==="report")&&current&&v!==view)flushDraftSync("audit",current.id);
   if(view==="paedit"&&curPa&&v!=="paedit")flushDraftSync("production",curPa.id);
   if(view==="form"&&dirty)saveNow();
-  view=v;
+  view=v;document.body.dataset.view=v;document.body.classList.remove("drawer");
   if(id!==undefined){const a=audits.get(id);current=a?structuredClone(a):null}
   $("#btnHome").hidden=!(v==="form"||v==="report");
   const tab=TABOF[v]||"list";$("#btnNew").textContent={dash:"+ New audit",list:"+ New audit",tasks:"+ New task",tb:"+ New toolbox",pa:"+ New audit",mv:"",plan:""}[tab];$("#btnNew").hidden=tab==="mv"||tab==="plan"||tab==="dash";$("#app").classList.toggle("wide",v==="dash"||v==="mv"||v==="plan");
@@ -684,7 +857,7 @@ function go(v,id){
   $("#scorebar").hidden=v!=="form";
   if(v!=="form")setSave("");
   try{history.replaceState(null,"",v==="dash"?location.pathname+location.search:"#"+(v==="list"?"audits":tab==="list"?v:tab))}catch(e){}
-  window.scrollTo(0,0);setTimeout(refreshDriveChips,0);
+  window.scrollTo(0,0);setTimeout(refreshDriveChips,0);setTimeout(refreshShell,0);
   if(v==="list")renderList();else if(v==="form")renderForm();else if(v==="tasks")renderTasks();else if(v==="task")renderTaskEdit();else if(v==="tb")renderTb();else if(v==="dash")renderDash();else if(v==="pa")renderPa();else if(v==="mv")renderMv();else if(v==="plan")renderPlan();else if(v==="paedit")renderPaEdit();else if(v==="paview")renderPaView();else if(v==="drive")renderDrive();else if(v==="tbedit")renderTbEdit();else if(v==="tbview")renderTbView();else renderReport();
 }
 
@@ -2149,6 +2322,130 @@ function barChart(el,{cats,series,horizontal,fmt=v=>String(v),onPick,empty="No r
     r.addEventListener("pointermove",show);r.addEventListener("pointerenter",show);r.addEventListener("pointerleave",()=>{tip.hidden=true;r.classList.remove("on")});
     if(onPick){r.style.cursor="pointer";r.addEventListener("click",()=>onPick(h.ci,h.si))}});
 }
+
+/* ===== dashboard v2: banner, coloured KPI cards, trend, findings, tasks, activity, calendar ===== */
+let trendN=12;
+function monthsBack(n){const out=[];const d=new Date();d.setDate(1);for(let i=n-1;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);out.push(`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}`)}return out}
+function avgPct(list,f){const s=list.map(f).filter(x=>x&&x.pct!=null);return s.length?s.reduce((t,x)=>t+x.pct,0)/s.length:null}
+function allFindings(){const out=[];for(const a of audits.values()){if(a.status!=="closed")continue;for(const f of auditFindings(a))out.push({a,f,st:fixDone(f.fx)?"closed":(f.fx.p?.length||(f.fx.c||"").trim())?"prog":"open"})}return out}
+function dashTop(){
+  const ym=localDT(new Date()).slice(0,7);const [pmY,pmM]=[...monthsBack(2)][0].split("-");const pm=`${pmY}-${pmM}`;
+  const inM=(d,m)=>(d||"").startsWith(m);
+  const A=[...audits.values()].filter(a=>a.status==="closed"),P=[...pas.values()].filter(r=>r.status==="closed"),B=[...tbs.values()];
+  const aM=A.filter(a=>inM(a.conductedOn,ym)),aP=A.filter(a=>inM(a.conductedOn,pm));
+  const sM=avgPct(aM,score),sP=avgPct(aP,score),sAll=avgPct(A.filter(a=>monthsBack(12).some(m=>inM(a.conductedOn,m))),score);
+  const bM=B.filter(t=>inM(t.date,ym)).length,bP=B.filter(t=>inM(t.date,pm)).length;
+  const pM=P.filter(r=>inM(r.date,ym)).length,pP=P.filter(r=>inM(r.date,pm)).length;
+  const dl=(c,p,pct)=>{if(c==null||p==null)return "";const d=pct?Math.round(c-p):c-p;return d>0?`▲ ${d}${pct?" pts":""}`:d<0?`▼ ${-d}${pct?" pts":""}`:"— same"};
+  const F=allFindings();const fo=F.filter(x=>x.st!=="closed").length;
+  const T=[...tasks.values()];const open=T.filter(t=>t.status!=="C");const over=open.filter(isOverdue);
+  const n=whoName();const h=new Date().getHours();const greet=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
+  const ck=(c,i,t,sub,v,d,go)=>`<button class="ck ${c}" data-dgo="${go}"><span class="ico">${ic(i)}</span><span><span class="t">${t}<small>${sub}</small></span><span class="v">${v}${d?`<small>${d}</small>`:""}</span></span></button>`;
+  const apps=[["list","clip","Site audit","#e0ebff","#1e5fe0"],["tasks","tasks","Task updates","#fde7e7","#d32626"],["tb","tbm","Toolbox meeting","#e3f6ea","#178a45"],
+    ["pa","factory","Production audit","#fff1dc","#d9770a"],["mv","week","Movement","#ece6ff","#6a3bd6"],["plan","target","HSSE Plan","#e0f4f8","#0e7f99"],
+    ["findings","search","Findings","#fde7f3","#be2a7c"],["calendar","cal","Calendar","#eef1f4","#4b5a68"],["account","user","Account","#e8eaff","#00008B"]];
+  return `
+   <section class="only-phone"><div class="welcome">${heroSvg()}<span class="av">${esc(initials(n))}</span><span><small>${greet},</small><b>${esc(n||"HSSE Team")}</b><small>HSSE · Safety Department</small></span></div>
+     <button class="zero" data-dgo="plan">${ic("shield")}<span><b>Zero Accident</b>Our Commitment</span>${ic("chev")}</button>
+     <div class="apps">${apps.map(([g,i,l,bg,fg])=>`<button class="app" data-dgo="${g}"><i style="background:${bg};color:${fg}">${ic(i)}</i>${l}</button>`).join("")}</div></section>
+   <section class="hero only-wide">${heroSvg()}<div><h1>HSSE Safety</h1><p>Health, Safety, Security &amp; Environment<br>Management System</p><i></i><em>Zero Accident, Our Commitment</em></div></section>
+   <section class="card viz" id="newsCard"></section>
+   <section class="dc only-phone"><div class="dc-h"><h3>${ic("shield")}HSSE summary</h3><button class="lnk" data-dgo="list">Details${ic("chev")}</button></div>
+     <div class="sum"><button data-dgo="list"><b style="color:#178a45">${sAll==null?"–":Math.round(sAll)+"%"}</b><small>Avg audit score</small></button><button data-dgo="findings"><b style="color:${fo?"#d32626":"#178a45"}">${fo}</b><small>Open findings</small></button><button data-dgo="tasks:open"><b style="color:#1e5fe0">${open.length}</b><small>Open tasks</small></button></div></section>
+   <div class="ckpis">
+     ${ck("c1","clip","Site audits","This month",aM.length,dl(aM.length,aP.length),"list")}
+     ${ck("c2","check","Audit score","Average this month",sM==null?"–":Math.round(sM)+"%",dl(sM,sP,true),"list")}
+     ${ck("c3","tbm","Toolbox meetings","This month",bM,dl(bM,bP),"tb")}
+     ${ck("c4","factory","Production audits","This month",pM,dl(pM,pP),"pa")}
+   </div>
+   <div class="drow">
+     <section class="dc span2"><div class="dc-h"><h3>${ic("trend")}HSSE performance trend</h3><select id="trendN" aria-label="Months"><option value="12" ${trendN===12?"selected":""}>12 months</option><option value="6" ${trendN===6?"selected":""}>6 months</option></select></div><div id="c_trend" data-title="HSSE performance trend"></div></section>
+     <section class="dc"><div class="dc-h"><h3>${ic("pie")}Findings status</h3><button class="lnk" data-dgo="findings">See all${ic("chev")}</button></div><div id="c_find"></div></section>
+     <section class="dc"><div class="dc-h"><h3>${ic("tasks")}Open tasks</h3><button class="lnk" data-dgo="tasks:open">Open${ic("chev")}</button></div>
+       <div class="big">${open.length}</div><div>Open</div>
+       <div class="ts"><span><b>${open.filter(t=>t.status==="O").length}</b>On going</span><span><b>${open.filter(t=>t.status==="P").length}</b>Pending</span><span><b>${T.filter(t=>t.status==="C").length}</b>Complete</span></div>
+       ${over.length?`<button class="note bad" style="border:0;width:100%;cursor:pointer" data-dgo="tasks:over">${ic("alert")}${over.length} task${over.length>1?"s":""} overdue</button>`:`<div class="note ok">${ic("check")}No overdue tasks</div>`}</section>
+   </div>
+   <div class="drow two">
+     <section class="dc"><div class="dc-h"><h3>${ic("clock")}Recent activity</h3><button class="lnk" data-dgo="list">See all${ic("chev")}</button></div><div id="actList">${activityHTML(6)}</div></section>
+     <section class="dc" id="calCard">${calHTML()}</section>
+   </div>`;
+}
+function recItems(){
+  const it=[];
+  for(const a of audits.values())it.push({k:"audit",id:a.id,at:a.closedAt||a.updatedAt||a.createdAt,day:(a.conductedOn||"").slice(0,10),title:`Site audit – ${a.site||"Untitled"}`,by:a.auditBy||a.createdByName,ic:"clip",col:"#1e6ff2",
+    pill:a.status==="closed"?["Submitted","sp-ok"]:["In progress","sp-run"]});
+  for(const t of tasks.values())it.push({k:"task",id:t.id,at:t.updatedAt||t.createdAt,day:t.due||"",title:`Task – ${t.title||""}`,by:t.assignee,ic:"tasks",col:"#22a45a",
+    pill:t.status==="C"?["Complete","sp-ok"]:isOverdue(t)?["Overdue","sp-bad"]:t.status==="O"?["On going","sp-run"]:["Pending","sp-wait"]});
+  for(const t of tbs.values())it.push({k:"tb",id:t.id,at:t.updatedAt||t.createdAt||t.date,day:t.date||"",title:`Toolbox meeting – ${t.location||""}`,by:t.briefBy,ic:"tbm",col:"#f08c0c",pill:["Recorded","sp-ok"]});
+  for(const r of pas.values())it.push({k:"pa",id:r.id,at:r.closedAt||r.updatedAt||r.createdAt,day:r.date||"",title:`Production audit – ${r.area||""}`,by:r.auditBy||r.createdByName,ic:"factory",col:"#7c4ddf",
+    pill:r.status==="closed"?["Submitted","sp-ok"]:["In progress","sp-run"]});
+  return it;
+}
+function actRow(x,showDay){return `<button class="act" data-rk="${x.k}" data-rid="${esc(x.id)}"><span class="ai" style="background:${x.col}">${ic(x.ic)}</span><span class="at"><b>${esc(x.title)}</b><small>by ${esc(x.by||"–")} · ${showDay?fmtD(x.day):fmtDT(x.at)}</small></span><span class="sp-pill ${x.pill[1]}">${x.pill[0]}</span></button>`}
+function activityHTML(n){const l=recItems().filter(x=>x.at).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,n);return l.length?l.map(x=>actRow(x)).join(""):`<div class="muted">No records yet.</div>`}
+function openRec(k,id){
+  if(k==="audit"){const a=audits.get(id);if(!a)return;go(a.status==="closed"||!myDraft(a)?"report":"form",id)}
+  else if(k==="task"){curTask=structuredClone(tasks.get(id));go("task")}
+  else if(k==="tb"){curTb=structuredClone(tbs.get(id));go("tbview")}
+  else if(k==="pa"){curPa=structuredClone(pas.get(id));go(curPa.status==="closed"||!myDraft(curPa)?"paview":"paedit")}
+}
+const CALC={audit:"#1e6ff2",tb:"#f08c0c",pa:"#7c4ddf",task:"#22a45a"};
+function calHTML(){
+  const [y,m]=calM.split("-").map(Number);const first=new Date(y,m-1,1);const start=new Date(y,m-1,1-((first.getDay()+6)%7));const today=localDT(new Date()).slice(0,10);
+  const ev={};for(const x of recItems()){if(!x.day)continue;if(x.k==="task"&&x.pill[0]==="Complete")continue;(ev[x.day]=ev[x.day]||new Set()).add(x.k)}
+  let cells="";for(let i=0;i<42;i++){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);const k=localDT(d).slice(0,10);
+    if(i===35&&d.getMonth()!==m-1)break;
+    cells+=`<button data-cal="${k}" class="${d.getMonth()!==m-1?"out":""} ${k===today?"today":""} ${k===calSel?"sel":""}" aria-label="${fmtD(k)}">${d.getDate()}${ev[k]?`<span class="dots">${[...ev[k]].map(t=>`<i style="background:${CALC[t]}"></i>`).join("")}</span>`:""}</button>`}
+  const dayList=calSel?recItems().filter(x=>x.day===calSel):[];
+  return `<div class="dc-h"><h3>${ic("cal")}Safety calendar</h3><span class="cal-nav"><button data-calm="-1" aria-label="Previous month">${ic("chevl")}</button>${first.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}<button data-calm="1" aria-label="Next month">${ic("chev")}</button></span></div>
+   <div class="cal-wrap"><div class="cal">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<div class="dh">${d}</div>`).join("")}${cells}</div>
+   <div class="cal-leg"><span><i style="background:${CALC.audit}"></i>Site audit</span><span><i style="background:${CALC.tb}"></i>Toolbox meeting</span><span><i style="background:${CALC.pa}"></i>Production audit</span><span><i style="background:${CALC.task}"></i>Task due</span></div></div>
+   ${calSel?`<div class="cal-day"><div class="lbl">${fmtD(calSel)}</div>${dayList.length?dayList.map(x=>actRow(x,true)).join(""):`<div class="muted" style="padding:6px 0">Nothing on this day.</div>`}</div>`:""}`;
+}
+function wireCal(){const c=$("#calCard");if(!c)return;
+  c.querySelectorAll("[data-calm]").forEach(b=>b.onclick=()=>{const [y,m]=calM.split("-").map(Number);const d=new Date(y,m-1+Number(b.dataset.calm),1);calM=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;calSel="";c.innerHTML=calHTML();wireCal()});
+  c.querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>{calSel=calSel===b.dataset.cal?"":b.dataset.cal;c.innerHTML=calHTML();wireCal()});
+  c.querySelectorAll("[data-rk]").forEach(b=>b.onclick=()=>openRec(b.dataset.rk,b.dataset.rid));
+}
+function lineChart(el,{cats,series,max=100,fmt=v=>Math.round(v)+"%"}){
+  if(series.every(s=>s.values.every(v=>v==null))){el.innerHTML=`<div class="viz-empty">No submitted audits or tasks due in these months</div>`;return}
+  const W=Math.max(300,Math.round(el.clientWidth||600)),H=W<480?210:240,L=34,R=12,T=12,B=28,pw=W-L-R,ph=H-T-B;
+  const x=i=>L+(cats.length<2?pw/2:pw*i/(cats.length-1)),y=v=>T+ph-ph*Math.max(0,Math.min(max,v))/max;
+  let svg="";[0,25,50,75,100].forEach(t=>svg+=`<line class="viz-grid" x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}"/><text class="viz-tick" x="${L-6}" y="${y(t)+4}" text-anchor="end">${t}</text>`);
+  const every=Math.ceil(cats.length/Math.max(1,Math.floor(pw/46)));
+  cats.forEach((c,i)=>{if(i%every===0||i===cats.length-1)svg+=`<text class="viz-tick" x="${x(i)}" y="${H-8}" text-anchor="middle">${esc(c)}</text>`});
+  series.forEach(s=>{let d="",pen=false;s.values.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1);pen=true});
+    svg+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s.values.forEach((v,i)=>{if(v!=null)svg+=`<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="${s.color}" stroke="var(--surface)" stroke-width="2"><title>${esc(s.name)} · ${esc(cats[i])}: ${fmt(v)}</title></circle>`})});
+  el.innerHTML=`<div class="viz-legend">${series.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join("")}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(el.dataset.title||"Trend")}">${svg}</svg>`;
+}
+function donutHTML(segs,center,sub){
+  const tot=segs.reduce((t,s)=>t+s.v,0);const r=52,C=2*Math.PI*r;let off=0,arcs="";
+  if(tot)segs.forEach(s=>{if(!s.v)return;const len=C*s.v/tot;arcs+=`<circle cx="70" cy="70" r="${r}" fill="none" stroke="${s.c}" stroke-width="18" stroke-dasharray="${Math.max(0,len-(segs.filter(z=>z.v).length>1?2:0))} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"><title>${esc(s.l)}: ${s.v}</title></circle>`;off+=len});
+  return `<div class="dn"><svg viewBox="0 0 140 140" role="img" aria-label="${esc(sub)}"><circle cx="70" cy="70" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="18"/>${arcs}
+    <text x="70" y="70" text-anchor="middle" font-size="26" font-weight="700" fill="var(--ink)" font-family="Barlow Condensed,Arial Narrow,sans-serif">${center}</text><text x="70" y="90" text-anchor="middle" font-size="12" fill="var(--ink-2)">${esc(sub)}</text></svg>
+    <div class="dn-leg">${segs.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.l)}<b>${s.v}</b></span>`).join("")}</div></div>`;
+}
+function dashTopWire(){
+  const ms=monthsBack(trendN);const lab=m=>new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleDateString("en-GB",{month:"short"});
+  const A=[...audits.values()].filter(a=>a.status==="closed"),P=[...pas.values()].filter(r=>r.status==="closed"),T=[...tasks.values()];
+  lineChart($("#c_trend"),{cats:ms.map(lab),series:[
+    {name:"Site audit score",color:"#1e6ff2",values:ms.map(m=>avgPct(A.filter(a=>(a.conductedOn||"").startsWith(m)),score))},
+    {name:"Production audit score",color:"#f08c0c",values:ms.map(m=>avgPct(P.filter(r=>(r.date||"").startsWith(m)),paScore))},
+    {name:"Tasks completed",color:"#22a45a",values:ms.map(m=>{const d=T.filter(t=>(t.due||"").startsWith(m));return d.length?d.filter(t=>t.status==="C").length/d.length*100:null})}]});
+  const F=allFindings();const c=F.filter(x=>x.st==="closed").length,p=F.filter(x=>x.st==="prog").length,o=F.filter(x=>x.st==="open").length;
+  $("#c_find").innerHTML=F.length?donutHTML([{l:"Closed",v:c,c:"#22a45a"},{l:"In progress",v:p,c:"#f59e0b"},{l:"Open",v:o,c:"#e02424"}],Math.round(c/F.length*100)+"%","Closed"):`<div class="viz-empty">No findings in submitted audits</div>`;
+  if($("#trendN"))$("#trendN").onchange=e=>{trendN=+e.target.value;dashTopWire()};
+  document.querySelectorAll("[data-dgo]").forEach(b=>b.onclick=()=>{const g=b.dataset.dgo;
+    if(g.startsWith("tasks:")){taskFilter={st:g.slice(6),who:"",pr:"",q:""};go("tasks")}
+    else if(g==="list"||g==="findings"){listFilter={q:"",st:g==="findings"?"closed":"all"};go("list")}
+    else if(g==="calendar"){const el=$("#calCard");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
+    else if(g==="account"){$("#meBtn").click()}
+    else go(g)});
+  document.querySelectorAll("#actList [data-rk]").forEach(b=>b.onclick=()=>openRec(b.dataset.rk,b.dataset.rid));
+  wireCal();
+}
 function renderDash(){
   if(view!=="dash")return;
   const {from,to}=dashRange();const inR=d=>!!d&&d.slice(0,10)>=from&&d.slice(0,10)<=to;
@@ -2166,24 +2463,13 @@ function renderDash(){
   const rangeTxt={"30":"Last 30 days","90":"Last 3 months","365":"Last 12 months",year:"This year",all:"All time",custom:"Custom dates"}[dashF.range];
   const people=[...new Set([...AUDITORS,...[...pas.values()].map(r=>r.auditBy),...[...audits.values()].map(a=>a.auditBy),...[...tasks.values()].map(t=>t.assignee)].filter(Boolean))];
   const kpi=(k,label,val,sub,go,cls="")=>`<button class="kpi ${cls}" data-go="${go}" aria-label="${esc(label)}: ${esc(String(val))}"><span class="kpi-l">${label}</span><span class="kpi-ring"><b>${val}</b></span><span class="kpi-s">${sub}</span></button>`;
-  $("#app").innerHTML=`
-   <div class="dash-head"><div><h1>HSSE Dashboard</h1><div class="muted">Site audits, task updates, toolbox meetings and production audits · ${esc(rangeTxt)}${who?` · ${esc(who)}`:""}</div></div></div>
-   <section class="card viz" id="newsCard"></section>
+  $("#app").innerHTML=`<div class="dash2">${dashTop()}
+   <div class="dash-more"><h2>Detailed analysis</h2><div class="muted">Site audits, task updates, toolbox meetings and production audits · ${esc(rangeTxt)}${who?` · ${esc(who)}`:""}</div></div>
    <div class="toolbar dash-filters">
      <select id="df_range" aria-label="Date range">${[["30","Last 30 days"],["90","Last 3 months"],["365","Last 12 months"],["year","This year"],["all","All time"],["custom","Custom dates…"]].map(([v,l])=>`<option value="${v}" ${dashF.range===v?"selected":""}>${l}</option>`).join("")}</select>
      <span id="df_custom" ${dashF.range==="custom"?"":"hidden"} class="df-custom"><input type="date" id="df_from" value="${esc(dashF.from)}" aria-label="From"><span>to</span><input type="date" id="df_to" value="${esc(dashF.to)}" aria-label="To"></span>
      <select id="df_who" aria-label="Person"><option value="">Everyone</option>${people.map(p=>`<option ${p===who?"selected":""}>${esc(p)}</option>`).join("")}</select>
      <button class="btn" id="df_reset">Reset filters</button>
-   </div>
-   <div class="kpis">
-     ${kpi("aud","Site audits",A.length,`${drafts} draft${drafts===1?"":"s"} in progress`,"list")}
-     ${kpi("avg","Average score",avg==null?"–":Math.round(avg)+"%",`from ${scores.length} audit${scores.length===1?"":"s"}`,"list",avg!=null&&avg<80?"warn":"")}
-     ${kpi("nc","Not comply",ncTotal,"findings in audits","list",ncTotal?"bad":"")}
-     ${kpi("tb","Toolbox meetings",B.length,`${B.reduce((s,t)=>s+tbPoints(t).length,0)} hazards briefed`,"tb")}
-     ${kpi("open","Open tasks",open.length,`${open.filter(t=>t.status==="O").length} on going`,"tasks:open")}
-     ${kpi("over","Overdue tasks",over.length,over.length?"need attention":"none overdue","tasks:over",over.length?"bad":"")}
-     ${kpi("done","Completed tasks",done.length,T.length?`${Math.round(done.length/T.length*100)}% of tasks`:"no tasks","tasks:C")}
-     ${kpi("soon","Due in 7 days",soon.length,soon.filter(t=>t.priority==="H").length?`${soon.filter(t=>t.priority==="H").length} high priority`:"open tasks","tasks:open",soon.length?"warn":"")}
    </div>
    <div class="dash-grid">
      <section class="card viz wide"><div class="viz-h"><div><h3>Activity by month</h3><p>Submitted site audits, toolbox meetings, tasks due and production audits each month</p></div><button class="small-btn" data-tbl>Table</button></div><div id="c_month" data-title="Activity by month"></div></section>
@@ -2192,8 +2478,8 @@ function renderDash(){
      <section class="card viz"><div class="viz-h"><div><h3>Tasks by priority</h3><p>Tap a segment to open those tasks</p></div><button class="small-btn" data-tbl>Table</button></div><div id="c_prio" data-title="Tasks by priority"></div></section>
      <section class="card viz"><div class="viz-h"><div><h3>Task leaderboard</h3><p>Tasks per person · tap to open their tasks</p></div><button class="small-btn" data-tbl>Table</button></div><div id="c_lead" data-title="Task leaderboard"></div></section>
      <section class="card viz wide"><div class="viz-h"><div><h3>Production safety league</h3><p>Average production audit score by area · tap an area to see its audits</p></div><button class="small-btn" data-tbl>Table</button></div><div id="c_league_d" data-title="Production safety league"></div></section>
-   </div>`;
-  renderNewsCard();loadNews(false);
+   </div></div>`;
+  renderNewsCard();loadNews(false);dashTopWire();
   // months in range (max 12, ending at the latest month in range or now)
   const allDates=[...P.map(r=>r.date),...A.map(a=>a.conductedOn),...B.map(t=>t.date),...T.map(t=>t.due)].filter(Boolean).map(d=>d.slice(0,7)).sort();
   let endM=localDT(new Date()).slice(0,7);if(dashF.range==="custom"&&dashF.to)endM=dashF.to.slice(0,7);
@@ -2237,10 +2523,15 @@ $("#btnNew").onclick=()=>{if(TABOF[view]==="tb"){curTb=newTb();go("tbedit");retu
   if(view==="tasks"||view==="task"){curTask=newTask();go("task");return}
   if(view==="form"&&dirty)saveNow();current=newAudit();audits.set(current.id,current);go("form");queueSave()};
 $("#btnHome").onclick=()=>go("list");
+$("#hbMenu").onclick=$("#bnMenu").onclick=()=>{if(matchMedia("(min-width:1000px)").matches){document.body.classList.toggle("side-min");try{localStorage.setItem("hsse-side-min",document.body.classList.contains("side-min")?"1":"")}catch(e){}}else document.body.classList.toggle("drawer")};
+$("#scrim").onclick=()=>document.body.classList.remove("drawer");
+$("#hbBell").onclick=$("#bnBell").onclick=showNotifs;
+$("#meBtn").onclick=()=>{if(driveAvail()&&sessionOk())go("drive");else infoBox(whoName()||"HSSE Team","HSSE · Safety Department, Octagon Maju Sdn Bhd")};
+try{if(localStorage.getItem("hsse-side-min"))document.body.classList.add("side-min")}catch(e){}
 $("#btnDrive").onclick=()=>go("drive");
 window.addEventListener("beforeunload",()=>{if(dirty)saveNow()});
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>go(b.dataset.tab));
-$("#hdrLogo").src=LOGO;
+$("#hdrLogo").src=LOGO;$("#sideLogo").src=LOGO;
 if(location.hash==="#tasks")go("tasks");else if(location.hash==="#tb")go("tb");else if(location.hash==="#audits")go("list");else if(location.hash==="#pa")go("pa");else if(location.hash==="#mv")go("mv");else if(location.hash==="#plan")go("plan");else go("dash");
 initCaps();
 </script>
