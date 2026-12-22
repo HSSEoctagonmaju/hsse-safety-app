@@ -13,7 +13,7 @@ const MON=(()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));ret
    return {c,p}};
  const idle=async p=>{for(let i=0;i<60;i++){const n=await p.evaluate(async()=>(await driveQueue()).length);if(!n)return;await p.waitForTimeout(500)}};
  const S=await dev({viewport:{width:1366,height:900}},'shaifulsyazwan@octagonmaju.com.my','Start1234');
- await S.p.click('[data-tab="mv"]');ok('Movement tab opens on this week',(await S.p.textContent('h1+.muted')).includes('Week of '+MON),MON);
+ await S.p.evaluate(()=>document.querySelector('[data-tab="mv"]').click());ok('Movement tab opens on this week',(await S.p.textContent('h1+.muted')).includes('Week of '+MON),MON);
  ok('Shaiful sees Import from Excel',await S.p.isVisible('#mvImport'));ok('"+ New" button is hidden on this tab',!(await S.p.isVisible('#btnNew')));
  const [fc]=await Promise.all([S.p.waitForEvent('filechooser'),S.p.click('#mvImport')]);await fc.setFiles(XL);await S.p.waitForSelector('#mOk',{timeout:20000});
  const m=await S.p.textContent('#modal');ok('Excel file: 5 weeks found',m.includes('Import 5 weeks'),m.slice(0,140));await S.p.click('#mOk');await S.p.waitForTimeout(800);
@@ -32,7 +32,7 @@ const MON=(()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));ret
  ok('Desktop table shows all 7 days without scrolling',await S.p.evaluate(()=>{const s=document.querySelector('.mv-scroll');return s.scrollWidth<=s.clientWidth+1}));await S.p.screenshot({path:QA+'/mv-desk.png'});
  await idle(S.p);
  const M=await dev({...devices['iPhone 13']},'hsse7@octagonmaju.com.my','Masitah123');await M.p.evaluate(async()=>{await pullSync()});await M.p.waitForTimeout(500);
- await M.p.click('[data-tab="mv"]');await M.p.click('[data-mvw="2026-11-16"]');
+ await M.p.evaluate(()=>document.querySelector('[data-tab="mv"]').click());await M.p.click('[data-mvw="2026-11-16"]');
  ok('Masitah sees the plan on her phone as one card per person',(await M.p.locator('.mv-pc').count())===4&&(await M.p.textContent('.mv-cards')).includes('PS Karak')&&!(await M.p.isVisible('.mv-card')));
  ok('Masitah cannot edit (no import, no tap-to-edit)',!(await M.p.isVisible('#mvImport'))&&(await M.p.locator('[data-mvc]').count())===0&&(await M.p.textContent('#app')).includes('Only the HSSE manager'));
  const w=await M.p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);ok('Phone: table scrolls inside its box, page does not',w<=1);

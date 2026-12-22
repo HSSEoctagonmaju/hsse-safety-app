@@ -824,7 +824,7 @@ function heroSvg(){
   </svg>`;
 }
 let calM=localDT(new Date()).slice(0,7),calSel="";
-function notifList(){const n=whoName();const mine=[...tasks.values()].filter(t=>t.status!=="C"&&(!n||!AUDITORS.includes(n)||t.assignee===n));
+function notifList(){const n=whoName();const mine=[...tasks.values()].filter(t=>t.status!=="C"&&(!n||!AUDITORS.includes(n)||whoOf(t).includes(n)));
   const lim=Date.now()+2*864e5;return mine.filter(t=>isOverdue(t)||(dueDate(t)&&dueDate(t).getTime()<=lim)).sort((a,b)=>(dueDate(a)||0)-(dueDate(b)||0))}
 function refreshShell(){
   const n=whoName();const cnt=notifList().length;
@@ -1382,11 +1382,11 @@ function renderTasks(){
     if(taskFilter.st==="open"&&t.status==="C")return false;
     if(["P","O","C"].includes(taskFilter.st)&&t.status!==taskFilter.st)return false;
     if(taskFilter.st==="over"&&!isOverdue(t))return false;
-    if(taskFilter.who&&t.assignee!==taskFilter.who)return false;
+    if(taskFilter.who&&!whoOf(t).includes(taskFilter.who))return false;
     if(taskFilter.pr&&(t.priority||"M")!==taskFilter.pr)return false;
     return !q||[t.title,t.desc,t.assignee].join(" ").toLowerCase().includes(q)})
    .sort((a,b)=>(a.status==="C")-(b.status==="C")||(a.status!=="C"&&PRANK[a.priority||"M"]-PRANK[b.priority||"M"])||(a.status==="C"?(b.completedAt||"").localeCompare(a.completedAt||""):((dueDate(a)||8e15)-(dueDate(b)||8e15))));
-  const team=taskTeam();const people=[...new Set([...team.safety,...arr.map(t=>t.assignee).filter(Boolean)])];
+  const team=taskTeam();const people=[...new Set([...team.safety,...arr.flatMap(whoOf)])];
   const fbtn=(k,l,n)=>`<button class="chipbtn" data-tf="${k}" aria-pressed="${taskFilter.st===k}">${l}${n!=null?` · ${n}`:""}</button>`;
   $("#app").innerHTML=`
    <div><h1>Task updates</h1><div class="muted">Track team tasks, progress and due dates. Tap a task to update it.</div></div>
@@ -1417,10 +1417,12 @@ function renderTasks(){
   $("#btnTCsv").onclick=exportTasksCsv;
   document.querySelectorAll("[data-task]").forEach(b=>b.onclick=()=>{curTask=structuredClone(tasks.get(b.dataset.task));go("task")});
 }
-function newTask(){const now=new Date();return {id:uid(),title:"",desc:"",assignee:"",site:"",status:"P",priority:"M",pct:0,start:localDT(now).slice(0,10),due:"",dueTime:"17:00",createdAt:now.toISOString(),updatedAt:now.toISOString(),createdBy:me||null,completedAt:null,log:[],_new:true}}
+/* a task can be assigned to several people: t.assignees[]; t.assignee keeps the joined names for older devices, emails and the sheet */
+function whoOf(t){if(Array.isArray(t.assignees)&&t.assignees.length)return t.assignees;return t.assignee?String(t.assignee).split(/\s*,\s*/).filter(Boolean):[]}
+function newTask(){const now=new Date();return {id:uid(),title:"",desc:"",assignee:"",assignees:[],site:"",status:"P",priority:"M",pct:0,start:localDT(now).slice(0,10),due:"",dueTime:"17:00",createdAt:now.toISOString(),updatedAt:now.toISOString(),createdBy:me||null,completedAt:null,log:[],_new:true}}
 function renderTaskEdit(){
   const t=curTask;if(!t){go("tasks");return}
-  const team=taskTeam();const extra=t.assignee&&!team.safety.includes(t.assignee)?`<option selected>${esc(t.assignee)}</option>`:"";
+  const team=taskTeam();const sel=whoOf(t);const allWho=[...team.safety,...sel.filter(n=>!team.safety.includes(n))];
   const r=remaining(t);
   $("#app").innerHTML=`
    <div class="rep-head"><div><h1>${t._new?"New task":"Update task"}</h1>${t._new?"":`<div class="muted">Created ${fmtDT(t.createdAt)}</div>${driveChip("task",t.id)}`}</div>
@@ -1428,8 +1430,8 @@ function renderTaskEdit(){
    <section class="card"><div class="card-h"><h2>Task details</h2></div><div class="card-b"><div class="grid2">
      <div class="fld full"><label class="req" for="t_title">Task</label><input id="t_title" value="${esc(t.title)}" placeholder="e.g. Close NC: insufficient barricade at PS RNR Bentong"></div>
      <div class="fld full"><label for="t_desc">Details</label><textarea id="t_desc" rows="3">${esc(t.desc)}</textarea></div>
-     <div class="fld full"><label class="req" for="t_who">Assigned to</label><select id="t_who"><option value="">Select person…</option>${extra}
-       ${team.safety.map(n=>`<option ${n===t.assignee?"selected":""}>${esc(n)}</option>`).join("")}</select></div>
+     <div class="fld full"><span class="lbl req" id="t_whoL">Assigned to <span class="muted" style="font-weight:500">(select one or more)</span></span><div class="chips" id="t_who" role="group" aria-labelledby="t_whoL">
+       ${allWho.map(n=>`<button type="button" class="chipbtn" data-twho="${esc(n)}" aria-pressed="${sel.includes(n)}">${esc(n)}</button>`).join("")}</div></div>
      <div class="fld full"><span class="lbl req">Priority</span>
        <div class="ans prio" role="group" aria-label="Priority" style="width:100%;display:grid;grid-template-columns:repeat(3,1fr)">
          ${["H","M","L"].map(k=>`<button class="p${k}" data-tpr="${k}" aria-pressed="${(t.priority||"M")===k}">${TPRIO[k]}</button>`).join("")}</div></div>
@@ -1459,19 +1461,21 @@ function renderTaskEdit(){
   $("#t_cancel").onclick=()=>go("tasks");
   if($("#t_del"))$("#t_del").onclick=()=>confirmBox("Delete this task?","This removes the task and its update history for everyone.","Delete",async()=>{
     tasks.delete(t.id);driveSend("task",t.id);try{if(mode==="shared")await db.collection("tasks").doc(t.id).delete();else await IDB.set("hsse-tasks",[...tasks.values()])}catch(e){toast("Could not delete – check your access")}go("tasks");toast("Task deleted")});
+  document.querySelectorAll("[data-twho]").forEach(b=>b.onclick=()=>b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true")));
   $("#t_save").onclick=async()=>{
-    t.title=$("#t_title").value.trim();t.desc=$("#t_desc").value.trim();t.assignee=$("#t_who").value;
+    t.title=$("#t_title").value.trim();t.desc=$("#t_desc").value.trim();
+    t.assignees=[...document.querySelectorAll('[data-twho][aria-pressed="true"]')].map(b=>b.dataset.twho);t.assignee=t.assignees.join(", ");
     t.start=$("#t_start").value;t.due=$("#t_due").value;t.dueTime=$("#t_dueTime").value||"17:00";
-    const miss=[];if(!t.title)miss.push("Task");if(!t.assignee)miss.push("Assigned to");if(!t.due)miss.push("Date to complete");
+    const miss=[];if(!t.title)miss.push("Task");if(!t.assignees.length)miss.push("Assigned to");if(!t.due)miss.push("Date to complete");
     if(miss.length){infoBox("Fill in the required fields",`<ul style="margin:0;padding-left:18px">${miss.map(m=>`<li>${m}</li>`).join("")}</ul>`);return}
     const prev=tasks.get(t.id);const note=$("#t_note").value.trim();const now=new Date().toISOString();
     if(!prev||note||prev.status!==t.status||prev.pct!==t.pct){t.log=[...(t.log||[]),{at:now,status:t.status,pct:t.pct,note:note||(prev?"":"Task created")}]}
     t.completedAt=t.status==="C"?(prev?.status==="C"?prev.completedAt:now):null;t.updatedAt=now;
     const wasNew=t._new;delete t._new;
     const btn=$("#t_save");btn.disabled=true;
-    const notify=wasNew&&driveAvail()&&session&&MOVEMENT_EDITORS.includes(String(session.email||"").toLowerCase())&&t.assignee&&t.assignee!==session.name;
+    const notify=wasNew&&driveAvail()&&session&&MOVEMENT_EDITORS.includes(String(session.email||"").toLowerCase())&&t.assignees.some(n=>n!==session.name);const others=t.assignees.filter(n=>n!==(session&&session.name)).join(", ");
     if(wasNew)t.newTaskNotify=true;
-    try{await saveTask(structuredClone(t));go("tasks");toast(wasNew?(notify?`Task created – ${t.assignee} will get an email`:"Task created"):"Task updated");driveSend("task",t.id)}
+    try{await saveTask(structuredClone(t));go("tasks");toast(wasNew?(notify?`Task created – ${others} will get an email`:"Task created"):"Task updated");driveSend("task",t.id)}
     catch(e){t._new=wasNew;btn.disabled=false;toast(e?.code==="invalid_argument"?"You have view-only access – not saved":"Not saved – check connection")}
   };
 }
@@ -2451,17 +2455,17 @@ function renderDash(){
   const {from,to}=dashRange();const inR=d=>!!d&&d.slice(0,10)>=from&&d.slice(0,10)<=to;
   const who=dashF.who;
   const A=[...audits.values()].filter(a=>a.status==="closed"&&inR(a.conductedOn)&&(!who||a.auditBy===who));
-  const T=[...tasks.values()].filter(t=>(inR(t.due)||(t.status!=="C"&&dashF.range!=="custom"&&t.due&&t.due<from))&&(!who||t.assignee===who));
+  const T=[...tasks.values()].filter(t=>(inR(t.due)||(t.status!=="C"&&dashF.range!=="custom"&&t.due&&t.due<from))&&(!who||whoOf(t).includes(who)));
   const B=[...tbs.values()].filter(t=>inR(t.date)&&(!who||t.briefBy===who||t.createdBy===who));
   const P=[...pas.values()].filter(r=>r.status==="closed"&&inR(r.date)&&(!who||r.auditBy===who));
   const scores=A.map(a=>score(a)).filter(s=>s.pct!=null);
   const avg=scores.length?scores.reduce((s,x)=>s+x.pct,0)/scores.length:null;
   const ncTotal=A.reduce((s,a)=>s+score(a).n,0);
   const open=T.filter(t=>t.status!=="C"),over=T.filter(isOverdue),done=T.filter(t=>t.status==="C");
-  const wk=Date.now()+7*864e5;const soon=[...tasks.values()].filter(t=>t.status!=="C"&&(!who||t.assignee===who)&&!isOverdue(t)&&dueDate(t)&&dueDate(t).getTime()<=wk);
+  const wk=Date.now()+7*864e5;const soon=[...tasks.values()].filter(t=>t.status!=="C"&&(!who||whoOf(t).includes(who))&&!isOverdue(t)&&dueDate(t)&&dueDate(t).getTime()<=wk);
   const drafts=[...audits.values()].filter(a=>a.status!=="closed").length;
   const rangeTxt={"30":"Last 30 days","90":"Last 3 months","365":"Last 12 months",year:"This year",all:"All time",custom:"Custom dates"}[dashF.range];
-  const people=[...new Set([...AUDITORS,...[...pas.values()].map(r=>r.auditBy),...[...audits.values()].map(a=>a.auditBy),...[...tasks.values()].map(t=>t.assignee)].filter(Boolean))];
+  const people=[...new Set([...AUDITORS,...[...pas.values()].map(r=>r.auditBy),...[...audits.values()].map(a=>a.auditBy),...[...tasks.values()].flatMap(whoOf)].filter(Boolean))];
   const kpi=(k,label,val,sub,go,cls="")=>`<button class="kpi ${cls}" data-go="${go}" aria-label="${esc(label)}: ${esc(String(val))}"><span class="kpi-l">${label}</span><span class="kpi-ring"><b>${val}</b></span><span class="kpi-s">${sub}</span></button>`;
   $("#app").innerHTML=`<div class="dash2">${dashTop()}
    <div class="dash-more"><h2>Detailed analysis</h2><div class="muted">Site audits, task updates, toolbox meetings and production audits · ${esc(rangeTxt)}${who?` · ${esc(who)}`:""}</div></div>
@@ -2504,8 +2508,8 @@ function renderDash(){
   barChart($("#c_prio"),{cats:pr.map(p=>TPRIO[p]),series:stS.map(([k,n,c])=>({name:n,color:c,values:pr.map(p=>T.filter(t=>(t.priority||"M")===p&&t.status===k).length)})),empty:"No tasks in this period",
     onPick:(ci,si)=>{taskFilter={st:stS[si][0],who:who,pr:pr[ci],q:""};go("tasks")}});
   // leaderboard
-  const ppl=[...new Set(T.map(t=>t.assignee).filter(Boolean))].map(p=>({p,n:T.filter(t=>t.assignee===p).length})).sort((a,b)=>b.n-a.n);
-  barChart($("#c_lead"),{cats:ppl.map(x=>x.p),series:stS.map(([k,n,c])=>({name:n,color:c,values:ppl.map(x=>T.filter(t=>t.assignee===x.p&&t.status===k).length)})),horizontal:true,empty:"No tasks in this period",
+  const ppl=[...new Set(T.flatMap(whoOf))].map(p=>({p,n:T.filter(t=>whoOf(t).includes(p)).length})).sort((a,b)=>b.n-a.n);
+  barChart($("#c_lead"),{cats:ppl.map(x=>x.p),series:stS.map(([k,n,c])=>({name:n,color:c,values:ppl.map(x=>T.filter(t=>whoOf(t).includes(x.p)&&t.status===k).length)})),horizontal:true,empty:"No tasks in this period",
     onPick:(ci,si)=>{taskFilter={st:stS[si][0],who:ppl[ci].p,pr:"",q:""};go("tasks")}});
   // wiring
   if(!window.__dashResize){window.__dashResize=true;let tm;window.addEventListener("resize",()=>{clearTimeout(tm);tm=setTimeout(()=>{if(view==="dash")renderDash()},200)})}

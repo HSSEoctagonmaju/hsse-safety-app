@@ -1,2 +1,4 @@
 node_modules/
 *.pdf
+!docs/attachments/*.pdf
+!hsse-safety-app/assets/plan/*.pdf

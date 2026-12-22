@@ -41,7 +41,7 @@ const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html'}
  await noOverflow('Site audits list');
 
  // ---------- SITE AUDIT ----------
- await p.click('[data-tab="list"]');await p.click('#btnNew');await p.waitForTimeout(200);
+ await p.evaluate(()=>document.querySelector('[data-tab="list"]').click());await p.click('#btnNew');await p.waitForTimeout(200);
  await p.click('#btnSubmit');let modal=await p.textContent('#modal');
  ok('Empty audit cannot be submitted',/Complete the audit first/.test(modal));
  ok('Missing list names all required details',['Location site','Client','Work conducted','Audit by','Sharing photo','Name of Site Engineer','Team Contractor','Auditor signature','Choose Yes / No for 17 sections'].every(t=>modal.includes(t)),modal.slice(0,300));
@@ -90,9 +90,9 @@ const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html'}
  ok('Audit CSV export',csv.filename.endsWith('.csv')&&csv.text.includes('Not comply – Temuan'),csv.filename);
 
  // ---------- TASKS ----------
- await p.click('[data-tab="tasks"]');await noOverflow('Task list');
+ await p.evaluate(()=>document.querySelector('[data-tab="tasks"]').click());await noOverflow('Task list');
  await p.click('#btnNew');await p.click('#t_save');ok('Empty task cannot be saved',(await p.textContent('#modal')).includes('Date to complete'));await p.click('#mOk');
- const mk=async(title,who,pr,due,time,pct)=>{if(!(await p.isVisible('#t_title'))){await p.click('#btnNew')}await p.fill('#t_title',title);await p.selectOption('#t_who',who);await p.click(`[data-tpr="${pr}"]`);await p.fill('#t_due',due);await p.fill('#t_dueTime',time);if(pct!=null)await p.fill('#t_pctN',String(pct));await p.click('#t_save');await p.waitForTimeout(250)};
+ const mk=async(title,who,pr,due,time,pct)=>{if(!(await p.isVisible('#t_title'))){await p.click('#btnNew')}await p.fill('#t_title',title);await p.click(`[data-twho="${who}"]`);await p.click(`[data-tpr="${pr}"]`);await p.fill('#t_due',due);await p.fill('#t_dueTime',time);if(pct!=null)await p.fill('#t_pctN',String(pct));await p.click('#t_save');await p.waitForTimeout(250)};
  const d=o=>{const x=new Date(Date.now()+o*864e5);return x.toISOString().slice(0,10)};
  await mk('Overdue high task','Ridzuan','H',d(-3),'09:00',20);
  await mk('Due tomorrow medium','Masitah','M',d(1),'17:00',0);
@@ -107,12 +107,12 @@ const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html'}
  await p.click('[data-tf="C"]');await p.click('.task >> nth=0');ok('Update history keeps every change',(await p.locator('.rq').count())>=2);await p.click('#t_cancel');
  await p.click('[data-tf="all"]');await p.selectOption('#tpr','H');ok('Priority filter',(await p.locator('.task').count())===1);await p.selectOption('#tpr','');
  // double-tap save
- await p.click('#btnNew');await p.fill('#t_title','Double tap');await p.selectOption('#t_who','Ridzuan');await p.fill('#t_due',d(2));
+ await p.click('#btnNew');await p.fill('#t_title','Double tap');await p.click('[data-twho="Ridzuan"]');await p.fill('#t_due',d(2));
  await p.dblclick('#t_save');await p.waitForTimeout(400);
  const dbl=await p.evaluate(()=>[...window.__store.values()].filter(v=>v.title==='Double tap').length);ok('Double-tapping Save creates only one task',dbl===1,`${dbl} created`);
 
  // ---------- TOOLBOX ----------
- await p.click('[data-tab="tb"]');await noOverflow('Toolbox list');
+ await p.evaluate(()=>document.querySelector('[data-tab="tb"]').click());await noOverflow('Toolbox list');
  await p.click('#btnNew');await p.click('#tb_save');ok('Empty toolbox cannot be saved',(await p.textContent('#modal')).includes('add at least 1 point'));await p.click('#mOk');
  await p.fill('#tb_by','Encik Ahmad '+XSS);await p.fill('#tb_loc','Kilang – bay 3');
  await p.fill('[data-pt="0"]','Grinding – flying particles');await p.press('[data-pt="0"]','Enter');await p.keyboard.type('Forklift traffic at loading bay');
@@ -136,14 +136,14 @@ const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html'}
    for(let i=0;i<800;i++){const id='t'+i;st.set('tasks/'+id,{id,title:'Stress task '+i,assignee:['Ridzuan','Masitah','Shaiful Syazwan'][i%3],priority:'HML'[i%3],status:'POC'[i%3],pct:[0,50,100][i%3],due:new Date(now+(i-400)*36e5).toISOString().slice(0,10),dueTime:'17:00',log:[]})}
    for(let i=0;i<400;i++){const id='b'+i;st.set('toolbox/'+id,{id,briefBy:'P'+i,date:new Date(now-i*864e5).toISOString().slice(0,10),time:'08:00',location:'Bay '+i,points:['Point a','Point b'],photos:[]})}});
  const reload=async()=>{await p.evaluate(async()=>{const db=await window.claude.use('db');await db.collection('audits').doc('s0').set(window.__store.get('audits/s0'));await db.collection('tasks').doc('t0').set(window.__store.get('tasks/t0'));await db.collection('toolbox').doc('b0').set(window.__store.get('toolbox/b0'))});await p.waitForTimeout(800)};
- await reload();let t0=Date.now();await p.click('[data-tab="list"]');await p.waitForSelector('.row');ok('400 audits: list opens fast',Date.now()-t0<1500,`${Date.now()-t0} ms`);
+ await reload();let t0=Date.now();await p.evaluate(()=>document.querySelector('[data-tab="list"]').click());await p.waitForSelector('.row');ok('400 audits: list opens fast',Date.now()-t0<1500,`${Date.now()-t0} ms`);
  t0=Date.now();await p.type('#fq','Stress site 39',{delay:0});ok('400 audits: search while typing stays responsive',Date.now()-t0<3000,`${Date.now()-t0} ms for 14 keystrokes`);
  ok('Search typing keeps focus in the box',await p.evaluate(()=>document.activeElement.id==='fq'));
- t0=Date.now();await p.click('[data-tab="tasks"]');await p.waitForSelector('.task');ok('800 tasks: list opens fast',Date.now()-t0<2000,`${Date.now()-t0} ms`);
+ t0=Date.now();await p.evaluate(()=>document.querySelector('[data-tab="tasks"]').click());await p.waitForSelector('.task');ok('800 tasks: list opens fast',Date.now()-t0<2000,`${Date.now()-t0} ms`);
  t0=Date.now();await p.click('[data-tf="all"]');ok('800 tasks: show all',Date.now()-t0<2000,`${Date.now()-t0} ms, ${await p.locator('.task').count()} cards`);
- t0=Date.now();await p.click('[data-tab="tb"]');await p.waitForSelector('.tbrow');ok('400 toolbox meetings: list opens fast',Date.now()-t0<1500,`${Date.now()-t0} ms`);
+ t0=Date.now();await p.evaluate(()=>document.querySelector('[data-tab="tb"]').click());await p.waitForSelector('.tbrow');ok('400 toolbox meetings: list opens fast',Date.now()-t0<1500,`${Date.now()-t0} ms`);
  // slow network: 1.5 s per write while typing fast in audit
- await p.evaluate(()=>window.__lat=1500);await p.click('[data-tab="list"]');await p.click('#btnNew');
+ await p.evaluate(()=>window.__lat=1500);await p.evaluate(()=>document.querySelector('[data-tab="list"]').click());await p.click('#btnNew');
  const w0=await p.evaluate(()=>window.__writes());await p.type('#f_site','Slow network test site name',{delay:30});await p.waitForTimeout(6000);
  const w1=await p.evaluate(()=>window.__writes());const last=await p.evaluate(()=>[...window.__store.values()].find(v=>v.site&&v.site.startsWith('Slow'))?.site);
  ok('Slow network: fast typing is batched, last text saved',last==='Slow network test site name'&&w1-w0<=4,`${w1-w0} writes, saved "${last}"`);
@@ -151,7 +151,7 @@ const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html'}
 
  // ---------- DESKTOP + DARK ----------
  const dctx=await b.newContext({viewport:{width:1366,height:900},colorScheme:'dark'});const dp=await dctx.newPage();const derrs=[];dp.on('pageerror',e=>derrs.push(e.message));
- await dp.addInitScript(MOCK);await dp.goto('http://localhost:8765/');await dp.waitForTimeout(400);await dp.click('[data-tab="list"]');await dp.click('#btnNew');await dp.click('[data-secon="wah"][data-val="1"]');await dp.click('[data-q="wah1"] [data-ans="N"]');
+ await dp.addInitScript(MOCK);await dp.goto('http://localhost:8765/');await dp.waitForTimeout(400);await dp.evaluate(()=>document.querySelector('[data-tab="list"]').click());await dp.click('#btnNew');await dp.click('[data-secon="wah"][data-val="1"]');await dp.click('[data-q="wah1"] [data-ans="N"]');
  await dp.screenshot({path:QA+'/desktop-dark.png'});
  const contrast=await dp.evaluate(()=>{const l=document.querySelector('.fld label');return getComputedStyle(l).color});ok('Dark mode labels use light blue (readable)',contrast.includes('154, 168, 255'),contrast);
  ok('Desktop: no script errors',derrs.length===0,derrs.join('|'));

@@ -20,7 +20,7 @@ const srv=http.createServer((q,r)=>{if(q.url.startsWith('/drive-config.js')){r.w
  const PC=await dev({viewport:{width:1366,height:900}},'shaifulsyazwan@octagonmaju.com.my','Start1234');
  await PC.p.waitForTimeout(2500);await idle(PC.p);
  // computer: new task + toolbox with photos
- await PC.p.evaluate(()=>document.querySelector('[data-tab="tasks"]').click());await PC.p.click('#btnNew');await PC.p.fill('#t_title','Check fire extinguishers');await PC.p.selectOption('#t_who','Masitah');await PC.p.fill('#t_due','2026-12-05');await PC.p.click('#t_save');await PC.p.waitForTimeout(500);
+ await PC.p.evaluate(()=>document.querySelector('[data-tab="tasks"]').click());await PC.p.click('#btnNew');await PC.p.fill('#t_title','Check fire extinguishers');await PC.p.click('[data-twho="Masitah"]');await PC.p.fill('#t_due','2026-12-05');await PC.p.click('#t_save');await PC.p.waitForTimeout(500);
  await PC.p.evaluate(()=>document.querySelector('[data-tab="tb"]').click());await PC.p.click('#btnNew');await PC.p.fill('#tb_by','Ridzuan');await PC.p.fill('#tb_loc','Bay 3');await PC.p.fill('[data-pt="0"]','Forklift traffic');
  const [fc]=await Promise.all([PC.p.waitForEvent('filechooser'),PC.p.click('#tb_add')]);await fc.setFiles([QA+'/big0.jpg',QA+'/big1.jpg']);await PC.p.waitForTimeout(4000);await PC.p.click('#tb_save');
  await PC.p.waitForTimeout(1000);await idle(PC.p);

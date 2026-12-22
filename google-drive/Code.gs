@@ -487,7 +487,7 @@ function sendTaskDigestNow() {
       }).join('') + '</table>';
   };
   const people = teamNames_(ss).map(function (n) {
-    const mine = open.filter(function (t) { return t.assignee === n; }); const mo = mine.filter(function (t) { return over.indexOf(t) >= 0; });
+    const mine = open.filter(function (t) { return whoOf_(t).indexOf(n) >= 0; }); const mo = mine.filter(function (t) { return over.indexOf(t) >= 0; });
     return '<li>' + esc(n) + ': ' + mine.length + ' open' + (mo.length ? ', <b style="color:#c62f2f">' + mo.length + ' overdue</b>' : '') + '</li>';
   }).join('');
   const html = '<div style="font-family:Arial,sans-serif;max-width:720px;color:#16222e">' +
@@ -506,10 +506,14 @@ function sendTaskDigestNow() {
     '\n\nUpdate your tasks: ' + APP_URL + '#tasks';
   MailApp.sendEmail({ to: to.join(','), subject: subject, htmlBody: html, body: text, name: 'HSSE Safety' });
 }
+// a task can have several people: t.assignees (new) or t.assignee "A, B" (joined names)
+function whoOf_(t) { return (t.assignees && t.assignees.length) ? t.assignees : String(t.assignee || '').split(/\s*,\s*/).filter(String); }
 function notifyNewTask_(ss, t, who) {
   if (TASK_NOTIFY_FROM.indexOf(who.email) < 0) return '';
-  const email = emailForName_(ss, t.assignee);
-  if (!email || email === who.email) return '';
+  const names = [], emails = [];
+  whoOf_(t).forEach(function (n) { const e = emailForName_(ss, n); if (e && e !== who.email && emails.indexOf(e) < 0) { emails.push(e); names.push(n); } });
+  if (!emails.length) return '';
+  const email = emails.join(',');
   const P = { H: 'High', M: 'Medium', L: 'Low' };
   const due = t.due ? Utilities.formatDate(new Date(t.due + 'T' + (t.dueTime || '17:00') + ':00+08:00'), TZ, 'EEE d MMM yyyy, HH:mm') : '–';
   const esc = function (x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
@@ -518,13 +522,14 @@ function notifyNewTask_(ss, t, who) {
     '<p>' + esc(who.name) + ' has assigned you a task:</p>' +
     '<table style="font-size:14px;border-collapse:collapse"><tr><td style="padding:4px 12px 4px 0;color:#4b5a68">Task</td><td><b>' + esc(t.title) + '</b></td></tr>' +
     (t.desc ? '<tr><td style="padding:4px 12px 4px 0;color:#4b5a68">Details</td><td>' + esc(t.desc) + '</td></tr>' : '') +
+    '<tr><td style="padding:4px 12px 4px 0;color:#4b5a68">Assigned to</td><td>' + esc(whoOf_(t).join(', ')) + '</td></tr>' +
     '<tr><td style="padding:4px 12px 4px 0;color:#4b5a68">Priority</td><td>' + (P[t.priority || 'M']) + '</td></tr>' +
     '<tr><td style="padding:4px 12px 4px 0;color:#4b5a68">Date to complete</td><td>' + due + '</td></tr></table>' +
     '<p><a href="' + APP_URL + '#tasks" style="background:#00008B;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;display:inline-block">Open Task updates</a></p>' +
     '<p style="font-size:12px;color:#7a8896">Automated email from the HSSE Safety app.</p></div>';
   MailApp.sendEmail({ to: email, subject: 'New HSSE task: ' + t.title + ' (due ' + due + ')', htmlBody: html,
-    body: who.name + ' has assigned you a task: ' + t.title + '\nPriority: ' + P[t.priority || 'M'] + '\nDue: ' + due + (t.desc ? '\nDetails: ' + t.desc : '') + '\n\nOpen the app: ' + APP_URL + '#tasks', name: 'HSSE Safety' });
-  return t.assignee;
+    body: who.name + ' has assigned you a task: ' + t.title + '\nAssigned to: ' + whoOf_(t).join(', ') + '\nPriority: ' + P[t.priority || 'M'] + '\nDue: ' + due + (t.desc ? '\nDetails: ' + t.desc : '') + '\n\nOpen the app: ' + APP_URL + '#tasks', name: 'HSSE Safety' });
+  return names.join(', ');
 }
 function teamRows_(ss) { const sh = users_(ss); const lr = sh.getLastRow(); return lr > 1 ? sh.getRange(2, 1, lr - 1, USER_COLS.length).getValues().filter(function (r) { return r[0] && active_(r[2]); }) : []; }
 function teamEmails_(ss) { return teamRows_(ss).map(function (r) { return String(r[0]).trim().toLowerCase(); }); }

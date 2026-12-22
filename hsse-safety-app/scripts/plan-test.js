@@ -14,7 +14,7 @@ const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[
    return {c,p}};
  const idle=async p=>{for(let i=0;i<60;i++){const n=await p.evaluate(async()=>(await driveQueue()).length);if(!n)return;await p.waitForTimeout(400)}};
  const S=await dev({viewport:{width:1400,height:900}},'shaifulsyazwan@octagonmaju.com.my','Start1234');
- await S.p.click('[data-tab="plan"]');await S.p.waitForSelector('.pl',{timeout:10000});
+ await S.p.evaluate(()=>document.querySelector('[data-tab="plan"]').click());await S.p.waitForSelector('.pl',{timeout:10000});
  ok('HSSE Plan 2026 shows all 48 action plans from the PDF',(await S.p.locator('.pl tr.pl-r1').count())===48);
  ok('Title and 10 sections',(await S.p.textContent('h1')).includes('OM Annual HSSE Plan 2026')&&(await S.p.locator('.pl tr.pl-sec').count())===10);
  const row=t=>S.p.locator('.pl tr.pl-r1',{hasText:t});
@@ -49,7 +49,7 @@ const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[
  const [dl]=await Promise.all([S.p.waitForEvent('download',{timeout:90000}),S.p.click('#plPdf')]);await dl.saveAs(QA+'/plan.pdf');ok('Download PDF',dl.suggestedFilename()==='HSSE-Plan-2026.pdf');
  ok('Desktop: all 12 months visible without scrolling',await S.p.evaluate(()=>{const s=document.querySelector('.pl-scroll');return s.scrollWidth<=s.clientWidth+1}));await S.p.screenshot({path:QA+'/plan-desk.png'});await idle(S.p);
  const M=await dev({...devices['iPhone 13']},'hsse7@octagonmaju.com.my','Masitah123');await M.p.evaluate(async()=>{await pullSync()});await M.p.waitForTimeout(500);
- await M.p.click('[data-tab="plan"]');await M.p.waitForSelector('.pl-cards');
+ await M.p.evaluate(()=>document.querySelector('[data-tab="plan"]').click());await M.p.waitForSelector('.pl-cards');
  ok('Masitah sees Shaiful\'s changes on her phone (cards)',(await M.p.textContent('.pl-cards')).includes('Install safety signage')&&(await M.p.textContent('.pl-cards')).includes('75%')&&!(await M.p.isVisible('.pl-card')));
  ok('Masitah cannot edit or add files',(await M.p.locator('[data-plc],[data-pli],#plAttAdd').count())===0&&(await M.p.textContent('#app')).includes('Only the HSSE manager'));
  ok('Phone: no sideways scroll',(await M.p.evaluate(()=>document.documentElement.scrollWidth-innerWidth))<=1);

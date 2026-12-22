@@ -10,7 +10,7 @@ const srv=http.createServer((q,r)=>{if(q.url.startsWith('/drive-config.js')){r.w
    if(await p.isVisible('#ac_old')){await p.fill('#ac_old',pw);await p.fill('#ac_new',pw+'X');await p.fill('#ac_new2',pw+'X');await p.click('#ac_go');await p.waitForTimeout(400)}
    return {c,p}};
  const idle=async p=>{for(let i=0;i<60;i++){const n=await p.evaluate(async()=>(await driveQueue()).length);if(!n)return;await p.waitForTimeout(400)}};
- const mk=async(p,title,who,due,pr='H')=>{await p.click('[data-tab="tasks"]');await p.click('#btnNew');await p.fill('#t_title',title);await p.fill('#t_desc','Check all units at Bay 2');await p.selectOption('#t_who',who);await p.click(`[data-tpr="${pr}"]`);await p.fill('#t_due',due);await p.click('#t_save');await p.waitForTimeout(300)};
+ const mk=async(p,title,who,due,pr='H')=>{await p.evaluate(()=>document.querySelector('[data-tab="tasks"]').click());await p.click('#btnNew');await p.fill('#t_title',title);await p.fill('#t_desc','Check all units at Bay 2');await p.click(`[data-twho="${who}"]`);await p.click(`[data-tpr="${pr}"]`);await p.fill('#t_due',due);await p.click('#t_save');await p.waitForTimeout(300)};
  const d=o=>{const x=new Date(Date.now()+o*864e5);return x.toISOString().slice(0,10)};
  const S=await dev({viewport:{width:1300,height:900}},'shaifulsyazwan@octagonmaju.com.my','Start1234');await idle(S.p);
  await mk(S.p,'Inspect fire extinguishers','Masitah',d(3));const t1=await S.p.textContent('#toast');await S.p.waitForFunction(()=>document.querySelector('#toast').textContent.includes('notified by email'),null,{timeout:15000}).catch(()=>{});const t2=await S.p.textContent('#toast');await idle(S.p);
@@ -19,7 +19,7 @@ const srv=http.createServer((q,r)=>{if(q.url.startsWith('/drive-config.js')){r.w
  ok('App tells Shaiful the person will be / was emailed',(t1+t2).includes('Masitah notified by email')||((t1+t2).includes('Masitah will get an email')),t1+' | '+t2);
  await mk(S.p,'Shaiful own task','Shaiful Syazwan',d(5),'L');await idle(S.p);
  ok('No email when Shaiful assigns a task to himself',(await mail()).length===1);
- await S.p.click('[data-tab="tasks"]');await S.p.locator('.task',{hasText:'Inspect fire extinguishers'}).click();await S.p.fill('#t_pctN','50');await S.p.click('#t_save');await S.p.waitForTimeout(300);await idle(S.p);
+ await S.p.evaluate(()=>document.querySelector('[data-tab="tasks"]').click());await S.p.locator('.task',{hasText:'Inspect fire extinguishers'}).click();await S.p.fill('#t_pctN','50');await S.p.click('#t_save');await S.p.waitForTimeout(300);await idle(S.p);
  ok('No email when an existing task is updated',(await mail()).length===1);
  await mk(S.p,'Overdue barricade','Ridzuan',d(-2),'M');await idle(S.p);
  ok('Ridzuan emailed for his new task',(await mail()).some(x=>x.to==='hsse10@octagonmaju.com.my'));

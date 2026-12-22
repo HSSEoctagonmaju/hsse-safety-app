@@ -25,7 +25,7 @@ const findFolder=(t,name)=>{if(t.name===name)return t;for(const k of t.kids){con
  await p.fill('#ac_new','Safety2026!');await p.fill('#ac_new2','Safety2026!');await p.click('#ac_go');await p.waitForTimeout(800);ok('Password changed',(await p.textContent('#toast')).includes('Password changed'));
  let s=await state();ok('Users sheet keeps only a secure hash, not the password',!rows(s,'Users').includes('Start1234')&&!rows(s,'Users').includes('Safety2026'));
  // task
- await p.evaluate(()=>document.querySelector('[data-tab="tasks"]').click());await p.click('#btnNew');await p.fill('#t_title','Inspect extinguishers');await p.selectOption('#t_who','Ridzuan');await p.fill('#t_due','2026-12-01');await p.click('#t_save');await p.waitForTimeout(2500);
+ await p.evaluate(()=>document.querySelector('[data-tab="tasks"]').click());await p.click('#btnNew');await p.fill('#t_title','Inspect extinguishers');await p.click('[data-twho="Ridzuan"]');await p.fill('#t_due','2026-12-01');await p.click('#t_save');await p.waitForTimeout(2500);
  s=await state();ok('Task copied to the Sheet with "Saved by" name',rows(s,'Task Updates').includes('Inspect extinguishers')&&rows(s,'Task Updates').includes('Shaiful Syazwan'));
  // toolbox with photos
  await p.evaluate(()=>document.querySelector('[data-tab="tb"]').click());await p.click('#btnNew');await p.fill('#tb_by','Ridzuan');await p.fill('#tb_loc','Bay 2');await p.fill('[data-pt="0"]','=HYPERLINK("x") hot work');
@@ -48,7 +48,7 @@ const findFolder=(t,name)=>{if(t.name===name)return t;for(const k of t.kids){con
  await p.evaluate(()=>document.querySelector('[data-tab="tb"]').click());await p.click('.tbrow');await p.click('#tbEdit');await p.click('#tb_del');await p.click('#mOk');await p.waitForTimeout(4000);
  s=await state();ok('Delete marks the row Deleted and removes the folder',rows(s,'Toolbox Meetings').includes('Deleted')&&findFolder(s.tree,'Toolbox Meetings').kids[0].kids.length===0);
  // offline
- await c.setOffline(true);await p.evaluate(()=>document.querySelector('[data-tab="tasks"]').click());await p.click('#btnNew');await p.fill('#t_title','No signal task');await p.selectOption('#t_who','Masitah');await p.fill('#t_due','2026-12-02');await p.click('#t_save');await p.waitForTimeout(3000);
+ await c.setOffline(true);await p.evaluate(()=>document.querySelector('[data-tab="tasks"]').click());await p.click('#btnNew');await p.fill('#t_title','No signal task');await p.click('[data-twho="Masitah"]');await p.fill('#t_due','2026-12-02');await p.click('#t_save');await p.waitForTimeout(3000);
  const offOk=(await p.textContent('.list')).includes('No signal task');s=await state();const before=rows(s,'Task Updates').includes('No signal task');
  await c.setOffline(false);await p.evaluate(()=>window.dispatchEvent(new Event('online')));await p.waitForTimeout(5000);s=await state();
  ok('No signal: saved on phone, uploads when signal returns',offOk&&!before&&rows(s,'Task Updates').includes('No signal task'));
@@ -56,7 +56,7 @@ const findFolder=(t,name)=>{if(t.name===name)return t;for(const k of t.kids){con
  await p.reload();await p.waitForTimeout(1200);ok('Stays signed in after closing and reopening the app',await p.isVisible('#meBtn')&&!(await p.isVisible('#li_email')));
  // second phone
  const P2=await phone();await signIn(P2.p,'hsse7@octagonmaju.com.my','Masitah123');await P2.p.evaluate(()=>document.querySelector('[data-tab="tasks"]').click());await P2.p.click('#btnNew');
- await P2.p.fill('#t_title','From Masitah phone');await P2.p.selectOption('#t_who','Masitah');await P2.p.fill('#t_due','2026-12-03');await P2.p.click('#t_save');await P2.p.waitForTimeout(3000);
+ await P2.p.fill('#t_title','From Masitah phone');await P2.p.click('[data-twho="Masitah"]');await P2.p.fill('#t_due','2026-12-03');await P2.p.click('#t_save');await P2.p.waitForTimeout(3000);
  s=await state();ok('Second member uploads to the same Sheet under her name',rows(s,'Task Updates').includes('From Masitah phone')&&rows(s,'Task Updates').includes('Masitah'));
  // blocked user
  await admin('hsse7@octagonmaju.com.my','No','Active');await P2.p.evaluate(()=>document.querySelector('[data-tab="tasks"]').click());await P2.p.click('.task');await P2.p.fill('#t_pctN','50');await P2.p.click('#t_save');await P2.p.waitForTimeout(3000);
