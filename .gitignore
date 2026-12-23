@@ -3,3 +3,5 @@ node_modules/
 !docs/attachments/*.pdf
 !hsse-safety-app/assets/plan/*.pdf
 .artifact-index.html
+
+!qr/*.pdf
