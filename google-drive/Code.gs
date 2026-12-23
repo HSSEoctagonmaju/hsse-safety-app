@@ -38,7 +38,7 @@ const SESSION_DAYS = 30;
 const MOVEMENT_EDITORS = ['shaifulsyazwan@octagonmaju.com.my']; // who can change the Movement planning and the HSSE Plan
 const TASK_NOTIFY_FROM = ['shaifulsyazwan@octagonmaju.com.my'];  // new tasks created by these accounts are emailed to the person assigned
 const NEARMISS_NOTIFY = ['shaifulsyazwan@octagonmaju.com.my', 'hsse7@octagonmaju.com.my', 'hsse10@octagonmaju.com.my']; // emailed for every new near miss report (not the person who sent it)
-const APP_URL = 'https://shaifulsyazwan10.github.io/hsse-safety-app/';
+const APP_URL = 'https://hsseoctagonmaju.github.io/hsse-safety-app/';
 const TZ = 'Asia/Kuala_Lumpur';
 
 function setup() {

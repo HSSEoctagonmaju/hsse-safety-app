@@ -1630,7 +1630,7 @@ async function saveNm(r){nms.set(r.id,r);if(mode==="shared")await db.collection(
 function newNm(){const n=new Date();const who=(typeof session!=="undefined"&&session?.name)||"";return {id:uid(),reporter:who,date:localDT(n).slice(0,10),time:localDT(n).slice(11,16),location:"",category:"",comment:"",photos:[],createdAt:n.toISOString(),updatedAt:n.toISOString(),createdBy:me||null,createdByName:who,_new:true}}
 const NM_PUBLIC_HASH="#nearmiss-report";
 const PUBLIC_NM=!window.claude&&location.hash===NM_PUBLIC_HASH;
-function nmPublicUrl(){return (driveAvail()?location.origin+location.pathname:"https://shaifulsyazwan10.github.io/hsse-safety-app/")+NM_PUBLIC_HASH}
+function nmPublicUrl(){return (driveAvail()?location.origin+location.pathname:"https://hsseoctagonmaju.github.io/hsse-safety-app/")+NM_PUBLIC_HASH}
 function renderPublicNm(){document.body.classList.add("pub");view="nmedit";document.body.dataset.view="nmedit";curNm=newNm();renderNmEdit()}
 async function submitPublicNm(r,btn){
   if(!driveUrl){infoBox("Not sent","This link is not connected to the HSSE server. Please tell the HSSE team.");return}
@@ -2157,7 +2157,7 @@ function renderNewsCard(){
   let body;
   if(driveAvail()&&!driveOn())body=`<div class="viz-empty">Sign in to see the latest news.</div>`;
   else if(!news.items.length&&news.state==="loading")body=`<div class="viz-empty">Loading the latest news…</div>`;
-  else if(!news.items.length)body=`<div class="viz-empty">${driveAvail()?"No news yet. The server collects news every day at 6 AM – tap Refresh to check now.":"Daily DOSH, DOE and workplace accident news is shown on the GitHub version of this app: shaifulsyazwan10.github.io/hsse-safety-app"}</div>`;
+  else if(!news.items.length)body=`<div class="viz-empty">${driveAvail()?"No news yet. The server collects news every day at 6 AM – tap Refresh to check now.":"Daily DOSH, DOE and workplace accident news is shown on the GitHub version of this app: hsseoctagonmaju.github.io/hsse-safety-app"}</div>`;
   else if(!list.length)body=`<div class="viz-empty">No news in this group in the last few weeks.</div>`;
   else body=`<ul class="news">${shown.map(n=>`<li><a href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">${esc(n.title)}</a>
      <div class="news-meta"><span class="news-cat c-${esc(String(n.cat).replace(/[^A-Za-z]/g,""))}">${esc((NEWS_CATS.find(c=>c[0]===n.cat)||[0,n.cat])[1])}</span>${n.source?`<span>${esc(n.source)}</span>`:""}<span>${esc(newsAgo(n.date))}</span></div></li>`).join("")}</ul>

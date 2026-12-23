@@ -1,6 +1,6 @@
 # Sign-in + Google Drive setup (one time, about 10 minutes)
 
-The app at https://shaifulsyazwan10.github.io/hsse-safety-app/ uses one small Google Apps Script, owned by the HSSE department's Google account, for five jobs:
+The app at https://hsseoctagonmaju.github.io/hsse-safety-app/ uses one small Google Apps Script, owned by the HSSE department's Google account, for five jobs:
 
 1. **Sign-in** – each team member signs in with an email and password that you manage in the **Users** tab of a Google Sheet.
 2. **Google Drive copy** – every submitted site audit, saved task and saved toolbox meeting is saved in that account's Drive:
