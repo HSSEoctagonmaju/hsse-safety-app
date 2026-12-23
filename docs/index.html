@@ -555,6 +555,9 @@ body.pub .tabs,body.pub .bnav,body.pub #btnNew,body.pub #hbMenu,body.pub #hbBell
 body.pub{--side-w:0px}
 .publink{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.publink input{flex:1 1 240px;font-size:14px}
 .nmthanks{text-align:center;padding:28px 18px}.nmthanks .ic{width:56px;height:56px;color:#16a34a}
+section.must{outline:3px solid #f2b300;outline-offset:2px}html{scroll-padding-top:80px;scroll-padding-bottom:90px}
+@media (max-width:420px){.hdr-chip img{width:96px!important;height:auto!important}#btnNew{padding:8px 10px!important;font-size:14px!important}.bar-in{gap:6px!important}}
+@media (max-width:360px){.hdr-chip img{width:80px!important}#btnNew{padding:7px 8px!important;font-size:13px!important}}
 .nmrow .tbtopic{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 
@@ -754,7 +757,7 @@ async function useLocal(){
   await loadDrive();
   if(PUBLIC_NM){renderPublicNm();return}
   if(needLogin()){showLogin();return}
-  showAccountButton();
+  showAccountButton();refreshShell();
   if(view==="list")renderList();if(view==="tasks")renderTasks();if(view==="tb")renderTb();if(view==="nm")renderNm();if(view==="drive")renderDrive();if(view==="dash")renderDash();if(view==="mv")renderMv();if(view==="plan")renderPlan();
   processDriveQueue();pullSync();
 }
@@ -1812,7 +1815,8 @@ function showLogin(msg){
       session={token:j.token,email:j.email,name:j.name,exp:j.exp};driveUrl=url;await devPut("session",session);if(askUrl)await devPut("drive-url",url);
       $("#li_msg").textContent="";document.querySelector(".tabs").hidden=false;$("#btnNew").hidden=false;showAccountButton();
       toast(`Signed in as ${j.name}`);
-      if(j.mustChange){go("drive");setTimeout(()=>{const x=$("#ac_msg");if(x)x.textContent="Please change the starting password your admin gave you."},50)}
+      if(j.mustChange){go("drive");setTimeout(()=>{const f=$("#pwForm");if(!f)return;$("#ac_old").value=pw;const x=$("#ac_msg");if(x)x.textContent="Welcome! Please choose your own password to finish signing in.";
+        f.closest("section").classList.add("must");f.closest("section").scrollIntoView({block:"start"});$("#ac_new").focus()},60)}
       else go(location.hash==="#tasks"?"tasks":location.hash==="#tb"?"tb":location.hash==="#audits"?"list":location.hash==="#pa"?"pa":location.hash==="#mv"?"mv":location.hash==="#plan"?"plan":location.hash==="#nm"?"nm":"dash");
       processDriveQueue();pullSync();}
     catch(err){m(err.message);const b=$("#li_go");if(b)b.disabled=false}};

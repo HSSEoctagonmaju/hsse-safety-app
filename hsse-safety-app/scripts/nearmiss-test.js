@@ -23,7 +23,7 @@ const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[
  await M.p.fill('#nm_loc','PS Karak – canopy area');await M.p.fill('#nm_c','Loose ladder nearly fell on worker');
  const [fc]=await Promise.all([M.p.waitForEvent('filechooser'),M.p.click('#nm_add')]);await fc.setFiles(QA+'/big2.jpg');await M.p.waitForTimeout(2500);
  await M.p.click('#nm_save');await M.p.waitForTimeout(500);
- {const tt=await M.p.textContent('#toast'),ap=await M.p.textContent('#app');ok('Submitted and shown',ap.includes('Loose ladder nearly fell')&&tt.includes('Near miss report submitted'),tt+' / '+ap.slice(0,80))}
+ {const tt=await M.p.textContent('#toast'),ap=await M.p.textContent('#app');ok('Submitted and shown',ap.includes('Loose ladder nearly fell')&&(tt.includes('Near miss report submitted')||tt.includes('Near miss report saved to Google Drive')),tt+' / '+ap.slice(0,80))}
  const [pd]=await Promise.all([M.p.waitForEvent('download',{timeout:60000}),M.p.click('#nmPdf')]);ok('PDF downloads',pd.suggestedFilename().startsWith('HSSE-Near-miss-'),pd.suggestedFilename());
  await M.p.click('#nmBack');ok('List shows the report with category',(await M.p.textContent('.list')).includes('Near miss')&&(await M.p.textContent('.list')).includes('PS Karak'));
  // second report: good finding

@@ -20,7 +20,7 @@ const findFolder=(t,name)=>{if(t.name===name)return t;for(const k of t.kids){con
  ok('App opens on the sign-in screen (records hidden)',await p.isVisible('#li_email')&&!(await p.isVisible('.tabs')));
  await signIn(p,'shaifulsyazwan@octagonmaju.com.my','nope');ok('Wrong password is refused',(await p.textContent('#li_msg')).includes('not correct'));
  await signIn(p,'ShaifulSyazwan@octagonmaju.com.my','Start1234');
- ok('First sign-in with starting password asks to change it',(await p.textContent('h1'))==='Account'&&(await p.textContent('#ac_msg')).includes('change the starting password'));
+ ok('First sign-in with starting password asks to change it',(await p.textContent('h1'))==='Account'&&(await p.textContent('#ac_msg')).includes('choose your own password'));
  await p.fill('#ac_old','Start1234');await p.fill('#ac_new','short');await p.fill('#ac_new2','short');await p.click('#ac_go');ok('Short new password is refused',(await p.textContent('#ac_msg')).includes('at least 8'));
  await p.fill('#ac_new','Safety2026!');await p.fill('#ac_new2','Safety2026!');await p.click('#ac_go');await p.waitForTimeout(800);ok('Password changed',(await p.textContent('#toast')).includes('Password changed'));
  let s=await state();ok('Users sheet keeps only a secure hash, not the password',!rows(s,'Users').includes('Start1234')&&!rows(s,'Users').includes('Safety2026'));
