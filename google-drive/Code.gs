@@ -37,6 +37,7 @@ const START_USERS = [
 const SESSION_DAYS = 30;
 const MOVEMENT_EDITORS = ['shaifulsyazwan@octagonmaju.com.my']; // who can change the Movement planning and the HSSE Plan
 const TASK_NOTIFY_FROM = ['shaifulsyazwan@octagonmaju.com.my'];  // new tasks created by these accounts are emailed to the person assigned
+const NEARMISS_NOTIFY = ['shaifulsyazwan@octagonmaju.com.my', 'hsse7@octagonmaju.com.my', 'hsse10@octagonmaju.com.my']; // emailed for every new near miss report (not the person who sent it)
 const APP_URL = 'https://shaifulsyazwan10.github.io/hsse-safety-app/';
 const TZ = 'Asia/Kuala_Lumpur';
 
@@ -70,7 +71,20 @@ function doPost(e) {
     const p = JSON.parse(e.postData.contents);
     const ss = sheet_();
     if (p.type === 'login') return out_(login_(ss, p.email, p.password));
-    const who = checkToken_(ss, p.token);
+    // the public Near Miss link: anyone can send a NEW near miss report without signing in
+    const pub = p.type === 'nearmiss' && p.public === true;
+    let who = checkToken_(ss, p.token);
+    if (pub) {
+      const r = p.record;
+      if (!r || !/^[\w-]{6,40}$/.test(String(p.id)) || r.id !== p.id || ['NM', 'PA', 'GF'].indexOf(r.category) < 0) return out_({ ok: false, error: 'The report is not complete' });
+      if ((p.photos || []).length > 10 || e.postData.contents.length > 30e6) return out_({ ok: false, error: 'Too many or too large photos – send at most 10 photos' });
+      const cache = CacheService.getScriptCache(); const n = Number(cache.get('pubnm') || 0);
+      if (n >= 60) return out_({ ok: false, error: 'Too many reports in the last hour – please try again later' });
+      cache.put('pubnm', String(n + 1), 3600);
+      if (dataRowExists_(ss, 'nearmiss', p.id)) return out_({ ok: false, error: 'This report was already sent' });
+      delete p.deleted; delete p.draft;
+      if (!who) who = { email: '', name: String(r.reporter || 'Public').slice(0, 80) + ' (public link)' };
+    }
     if (!who) return out_({ ok: false, error: 'signed out' });
     if (p.type === 'password') return out_(changePassword_(ss, who, p.old, p.password));
     if (p.type === 'sync') return out_(sync_(ss, p.since));
@@ -144,9 +158,11 @@ function doPost(e) {
     row.push(['Saved to Drive', new Date()]);
     writeRow_(tab, rowIdx, p.id, row);
     const firstSave = p.type === 'task' && p.record && !dataRowExists_(ss, 'task', p.id);
+    const firstNm = p.type === 'nearmiss' && p.record && !dataRowExists_(ss, 'nearmiss', p.id);
     if (p.record) saveData_(ss, p.type, p.id, false, linkPhotos_(p.record, fileIds), pdfUrl, sheetUrl);
     let notified = '';
     if (firstSave && p.record.newTaskNotify) { try { notified = notifyNewTask_(ss, p.record, who); } catch (e) {} }
+    if (firstNm) { try { notified = notifyNearMiss_(ss, p.record, who, pdfUrl, folderUrl, p.pdf); } catch (e) {} }
     return out_({ ok: true, pdfUrl: pdfUrl, folderUrl: folderUrl, sheetUrl: sheetUrl, notified: notified || '' });
   } catch (err) {
     return out_({ ok: false, error: String(err && err.message || err) });
@@ -530,6 +546,29 @@ function notifyNewTask_(ss, t, who) {
   MailApp.sendEmail({ to: email, subject: 'New HSSE task: ' + t.title + ' (due ' + due + ')', htmlBody: html,
     body: who.name + ' has assigned you a task: ' + t.title + '\nAssigned to: ' + whoOf_(t).join(', ') + '\nPriority: ' + P[t.priority || 'M'] + '\nDue: ' + due + (t.desc ? '\nDetails: ' + t.desc : '') + '\n\nOpen the app: ' + APP_URL + '#tasks', name: 'HSSE Safety' });
   return names.join(', ');
+}
+// a new near miss / potential accident / good finding: email the HSSE team, except the person who sent it
+function notifyNearMiss_(ss, r, who, pdfUrl, folderUrl, pdf) {
+  const to = NEARMISS_NOTIFY.filter(function (e) { return e !== who.email; });
+  if (!to.length) return '';
+  const C = { NM: ['Near miss', '#ea7a0a'], PA: ['Potential accident', '#dc2626'], GF: ['Good finding', '#16a34a'] }[r.category] || ['Report', '#00008B'];
+  const esc = function (x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+  const when = r.date + (r.time ? ' ' + r.time : '');
+  const row = function (k, v) { return '<tr><td style="padding:4px 12px 4px 0;color:#4b5a68;vertical-align:top">' + k + '</td><td>' + v + '</td></tr>'; };
+  const html = '<div style="font-family:Arial,sans-serif;max-width:600px;color:#16222e">' +
+    '<div style="background:#00008B;color:#fff;padding:14px 18px;border-bottom:4px solid #f2b300"><b style="font-size:18px">New ' + C[0].toLowerCase() + ' report</b></div>' +
+    '<p><span style="background:' + C[1] + ';color:#fff;padding:3px 10px;border-radius:12px;font-weight:bold;font-size:13px">' + C[0] + '</span></p>' +
+    '<table style="font-size:14px;border-collapse:collapse">' + row('Submitted by', '<b>' + esc(r.reporter) + '</b>' + (who.email ? '' : ' (public link)')) +
+    row('Date / time', esc(when)) + row('Location', esc(r.location)) + row('Comment', esc(r.comment).replace(/\n/g, '<br>')) + row('Photos', (r.photos || []).length) + '</table>' +
+    '<p>' + (pdfUrl ? '<a href="' + pdfUrl + '" style="background:#00008B;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;display:inline-block">Open PDF report</a> ' : '') +
+    (folderUrl ? '<a href="' + folderUrl + '" style="padding:10px 6px;color:#00008B">Photos folder</a>' : '') + '</p>' +
+    '<p><a href="' + APP_URL + '#nm" style="color:#00008B">Open Near miss reports in the app</a></p>' +
+    '<p style="font-size:12px;color:#7a8896">Automated email from the HSSE Safety app.</p></div>';
+  const mail = { to: to.join(','), subject: C[0] + ': ' + (r.location || '') + ' (' + when + ') – by ' + (r.reporter || ''), htmlBody: html, name: 'HSSE Safety',
+    body: C[0] + ' report\nSubmitted by: ' + r.reporter + '\nDate / time: ' + when + '\nLocation: ' + r.location + '\nComment: ' + r.comment + (pdfUrl ? '\nPDF: ' + pdfUrl : '') + '\n\nOpen the app: ' + APP_URL + '#nm' };
+  if (pdf && pdf.data) mail.attachments = [Utilities.newBlob(Utilities.base64Decode(pdf.data), 'application/pdf', clean_(pdf.name))];
+  MailApp.sendEmail(mail);
+  return to.length + ' team member' + (to.length === 1 ? '' : 's');
 }
 function teamRows_(ss) { const sh = users_(ss); const lr = sh.getLastRow(); return lr > 1 ? sh.getRange(2, 1, lr - 1, USER_COLS.length).getValues().filter(function (r) { return r[0] && active_(r[2]); }) : []; }
 function teamEmails_(ss) { return teamRows_(ss).map(function (r) { return String(r[0]).trim().toLowerCase(); }); }

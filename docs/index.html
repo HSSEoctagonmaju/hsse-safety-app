@@ -551,6 +551,10 @@ body:has(.tabs[hidden]) .hb,body:has(.tabs[hidden]) .me,body:has(.tabs[hidden]) 
 .nmcats button[aria-pressed="true"] small{color:inherit}
 .nmpill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;display:inline-block}
 .nmpill.NM{background:#ffedd5;color:#9a3412}.nmpill.PA{background:#fee2e2;color:#991b1b}.nmpill.GF{background:#dcfce7;color:#166534}
+body.pub .tabs,body.pub .bnav,body.pub #btnNew,body.pub #hbMenu,body.pub #hbBell,body.pub #meBtn,body.pub #btnHome,body.pub #btnDrive,body.pub #scorebar,body.pub #scrim{display:none!important}body.pub .hdr-chip{display:inline-flex!important}
+body.pub{--side-w:0px}
+.publink{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.publink input{flex:1 1 240px;font-size:14px}
+.nmthanks{text-align:center;padding:28px 18px}.nmthanks .ic{width:56px;height:56px;color:#16a34a}
 .nmrow .tbtopic{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 
@@ -748,6 +752,7 @@ async function useLocal(){
   const [A,T,B,PA,MV,PL,NM]=await Promise.all(["hsse-audits","hsse-tasks","hsse-toolbox","hsse-production","hsse-movement","hsse-plan","hsse-nearmiss"].map(devGet));nms=new Map((NM||[]).map(r=>[r.id,r]));nmLoaded=true;pas=new Map((PA||[]).map(r=>[r.id,r]));paLoaded=true;moves=new Map((MV||[]).map(r=>[r.id,r]));mvLoaded=true;plans=new Map((PL||[]).map(r=>[r.id,r]));plLoaded=true;
   audits=new Map((A||[]).map(a=>[a.id,a]));tasks=new Map((T||[]).map(t=>[t.id,t]));tbs=new Map((B||[]).map(t=>[t.id,t]));loaded=tasksLoaded=tbLoaded=true;
   await loadDrive();
+  if(PUBLIC_NM){renderPublicNm();return}
   if(needLogin()){showLogin();return}
   showAccountButton();
   if(view==="list")renderList();if(view==="tasks")renderTasks();if(view==="tb")renderTb();if(view==="nm")renderNm();if(view==="drive")renderDrive();if(view==="dash")renderDash();if(view==="mv")renderMv();if(view==="plan")renderPlan();
@@ -1623,6 +1628,23 @@ function subscribeNm(){
 }
 async function saveNm(r){nms.set(r.id,r);if(mode==="shared")await db.collection("nearmiss").doc(r.id).set(r);else await IDB.set("hsse-nearmiss",[...nms.values()])}
 function newNm(){const n=new Date();const who=(typeof session!=="undefined"&&session?.name)||"";return {id:uid(),reporter:who,date:localDT(n).slice(0,10),time:localDT(n).slice(11,16),location:"",category:"",comment:"",photos:[],createdAt:n.toISOString(),updatedAt:n.toISOString(),createdBy:me||null,createdByName:who,_new:true}}
+const NM_PUBLIC_HASH="#nearmiss-report";
+const PUBLIC_NM=!window.claude&&location.hash===NM_PUBLIC_HASH;
+function nmPublicUrl(){return (driveAvail()?location.origin+location.pathname:"https://shaifulsyazwan10.github.io/hsse-safety-app/")+NM_PUBLIC_HASH}
+function renderPublicNm(){document.body.classList.add("pub");view="nmedit";document.body.dataset.view="nmedit";curNm=newNm();renderNmEdit()}
+async function submitPublicNm(r,btn){
+  if(!driveUrl){infoBox("Not sent","This link is not connected to the HSSE server. Please tell the HSSE team.");return}
+  if(!navigator.onLine){infoBox("No internet connection","Your report is still here. Tap <b>Submit</b> again when you have signal.");return}
+  btn.disabled=true;btn.textContent="Sending…";
+  try{const rec=structuredClone(r);delete rec._new;rec.updatedAt=new Date().toISOString();rec.source="public link";nms.set(rec.id,rec);
+    const p=await buildDrivePayload("nearmiss",rec.id);p.public=true;if(sessionOk())p.token=session.token;
+    await callServer(driveUrl,p);nms.delete(rec.id);
+    $("#app").innerHTML=`<section class="card"><div class="card-b nmthanks">${ic("check")}<h1 style="margin:8px 0">Report sent – thank you</h1>
+      <div class="muted">${esc(NM_CAT[rec.category].l)} · ${esc(rec.location)} · ${fmtD(rec.date)} ${fmtTime(rec.time)}</div>
+      <p>The HSSE team has been notified by email.</p><button class="btn brand" id="nmAgain">Submit another report</button></div></section>`;
+    $("#nmAgain").onclick=renderPublicNm;window.scrollTo(0,0)}
+  catch(e){nms.delete(r.id);btn.disabled=false;btn.textContent="Submit";infoBox("Not sent",`${esc(e.message||"Something went wrong")}. Your report is still here – tap <b>Submit</b> to try again.`)}
+}
 function nmPill(c){return NM_CAT[c]?`<span class="nmpill ${c}">${NM_CAT[c].l}</span>`:""}
 function renderNm(){
   if(view!=="nm")return;
@@ -1638,6 +1660,9 @@ function renderNm(){
      <div class="tile"><div class="k">Potential accident · ${yr}</div><div class="v" style="color:#b91c1c">${yArr.filter(r=>r.category==="PA").length}</div></div>
      <div class="tile"><div class="k">Good finding · ${yr}</div><div class="v" style="color:#15803d">${yArr.filter(r=>r.category==="GF").length}</div></div>
    </div>
+   <section class="card"><div class="card-h"><h2>Public report link</h2><span class="sc">No sign-in needed</span></div><div class="card-b" style="padding-top:12px">
+     <div class="muted" style="font-size:14px;margin-bottom:8px">Share this link (WhatsApp, poster, email). Anyone can open it and submit a report without signing in. Shaiful, Masitah and Ridzuan get an email for every report.</div>
+     <div class="publink"><input id="nmLink" readonly value="${esc(nmPublicUrl())}" aria-label="Public report link"><button class="btn" id="nmCopy">Copy link</button>${navigator.share?`<button class="btn brand" id="nmShare">Share</button>`:""}</div></div></section>
    <div class="chips">${fbtn("all","All",arr.length)}${Object.entries(NM_CAT).map(([k,c])=>fbtn(k,c.l,arr.filter(r=>r.category===k).length)).join("")}</div>
    <div class="toolbar"><input id="nmq" type="search" placeholder="Search location, comment, person…" value="${esc(nmFilter.q)}" aria-label="Search reports"><button class="btn" id="btnNmCsv">Export CSV</button></div>
    <div class="list">${!nmLoaded?`<div class="empty">Loading reports…</div>`:shown.length?shown.map(r=>`
@@ -1651,6 +1676,8 @@ function renderNm(){
   $("#nmq").oninput=e=>{nmFilter.q=e.target.value;const pos=e.target.selectionStart;renderNm();const f=$("#nmq");f.focus();f.setSelectionRange(pos,pos)};
   document.querySelectorAll("[data-nmcat]").forEach(b=>b.onclick=()=>{nmFilter.cat=b.dataset.nmcat;renderNm()});
   $("#btnNmCsv").onclick=exportNmCsv;
+  $("#nmCopy").onclick=async()=>{try{await navigator.clipboard.writeText(nmPublicUrl());toast("Link copied")}catch(e){$("#nmLink").select();toast("Select the link and copy it")}};
+  if($("#nmShare"))$("#nmShare").onclick=()=>navigator.share({title:"Near Miss & Potential Accident report",text:"Report a near miss, potential accident or good finding:",url:nmPublicUrl()}).catch(()=>{});
   document.querySelectorAll("[data-nm]").forEach(b=>b.onclick=()=>{curNm=structuredClone(nms.get(b.dataset.nm));go("nmview")});
 }
 function nmBody(r){return `
@@ -1680,7 +1707,7 @@ function renderNmView(){
 function renderNmEdit(){
   const r=curNm;if(!r){go("nm");return}
   $("#app").innerHTML=`
-   <div class="rep-head"><div><h1>${r._new?"New report":"Edit report"}</h1><div class="muted">Near miss, potential accident or good finding – all fields are required.</div></div></div>
+   <div class="rep-head"><div><h1>${PUBLIC_NM?"Near Miss &amp; Potential Accident":r._new?"New report":"Edit report"}</h1><div class="muted">${PUBLIC_NM?"Report a near miss, potential accident or good finding. No sign-in needed – all fields are required.":"Near miss, potential accident or good finding – all fields are required."}</div></div></div>
    <section class="card"><div class="card-h"><h2>Report</h2></div><div class="card-b"><div class="grid2">
      <div class="fld full"><span class="lbl req" id="nm_catL">Category</span><div class="nmcats" role="group" aria-labelledby="nm_catL">
        ${Object.entries(NM_CAT).map(([k,c])=>`<button type="button" class="${k}" data-setcat="${k}" aria-pressed="${r.category===k}"><span style="color:${c.col}">${ic(c.ic)}</span><span>${c.l}<small>${c.d}</small></span></button>`).join("")}</div></div>
@@ -1692,7 +1719,7 @@ function renderNmEdit(){
        <div class="q-tools"><button class="small-btn" id="nm_add">+ Add photo</button><span class="muted" style="font-size:13px">At least 1 photo</span></div></div>
      <div class="fld full"><label class="req" for="nm_c">Comment</label><textarea id="nm_c" rows="4" placeholder="What happened or what did you see? What should be done?">${esc(r.comment)}</textarea></div>
    </div></div></section>
-   <div class="toolbar">${r._new?"":`<button class="btn danger" id="nm_del">Delete</button>`}<span style="flex:1"></span><button class="btn" id="nm_cancel">Cancel</button><button class="btn brand" id="nm_save">${r._new?"Submit":"Save changes"}</button></div>
+   <div class="toolbar">${r._new?"":`<button class="btn danger" id="nm_del">Delete</button>`}<span style="flex:1"></span>${PUBLIC_NM?"":`<button class="btn" id="nm_cancel">Cancel</button>`}<button class="btn brand" id="nm_save">${r._new?"Submit":"Save changes"}</button></div>
    <input type="file" id="nmFile" accept="image/*" multiple hidden>`;
   const drawPh=()=>{const box=$("#nm_ph");box.innerHTML=`<div class="photos">${r.photos.map((p,i)=>`<div class="ph"><img alt="Report photo" data-ph='${esc(JSON.stringify(p))}'><button class="rm" data-nmrm="${i}" aria-label="Remove photo">×</button></div>`).join("")}</div>`;
     hydratePhotos(box);box.querySelectorAll("[data-nmrm]").forEach(b=>b.onclick=()=>{r.photos.splice(+b.dataset.nmrm,1);drawPh()})};
@@ -1703,13 +1730,14 @@ function renderNmEdit(){
     const ph=files.map(()=>{const d=document.createElement("div");d.className="ph loading";row.appendChild(d);return d});
     for(let i=0;i<files.length;i++){try{r.photos.push(await storePhoto(files[i]))}catch(e){toast("A photo could not be added")}ph[i].remove()}
     drawPh()};inp.click()};
-  $("#nm_cancel").onclick=()=>go(r._new?"nm":"nmview");
+  if($("#nm_cancel"))$("#nm_cancel").onclick=()=>go(r._new?"nm":"nmview");
   if($("#nm_del"))$("#nm_del").onclick=()=>confirmBox("Delete this report?","This removes the report and its photos for everyone.","Delete",async()=>{
     nms.delete(r.id);driveSend("nearmiss",r.id);try{if(mode==="shared")await db.collection("nearmiss").doc(r.id).delete();else await IDB.set("hsse-nearmiss",[...nms.values()])}catch(e){toast("Could not delete – check your access")}curNm=null;go("nm");toast("Report deleted")});
   $("#nm_save").onclick=async()=>{
     r.reporter=$("#nm_by").value.trim();r.date=$("#nm_date").value;r.time=$("#nm_time").value;r.location=$("#nm_loc").value.trim();r.comment=$("#nm_c").value.trim();
     const miss=[];if(!r.category)miss.push("Category – near miss, potential accident or good finding");if(!r.reporter)miss.push("Name who submit");if(!r.date)miss.push("Date captured");if(!r.time)miss.push("Time");if(!r.location)miss.push("Location");if(!r.photos.length)miss.push("Photo – attach at least 1 photo");if(!r.comment)miss.push("Comment");
     if(miss.length){infoBox("Fill in the required fields",`<ul style="margin:0;padding-left:18px">${miss.map(m=>`<li>${esc(m)}</li>`).join("")}</ul>`);return}
+    if(PUBLIC_NM){submitPublicNm(r,$("#nm_save"));return}
     const wasNew=r._new;delete r._new;r.updatedAt=new Date().toISOString();const btn=$("#nm_save");btn.disabled=true;
     try{await saveNm(structuredClone(r));go("nmview");toast(wasNew?`${NM_CAT[r.category].l} report submitted`:"Changes saved");driveSend("nearmiss",r.id)}
     catch(e){r._new=wasNew;btn.disabled=false;toast(e?.code==="invalid_argument"?"You have view-only access – not saved":"Not saved – check connection")}
@@ -2668,7 +2696,7 @@ $("#btnDrive").onclick=()=>go("drive");
 window.addEventListener("beforeunload",()=>{if(dirty)saveNow()});
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>go(b.dataset.tab));
 $("#hdrLogo").src=LOGO;$("#sideLogo").src=LOGO;
-if(location.hash==="#tasks")go("tasks");else if(location.hash==="#tb")go("tb");else if(location.hash==="#audits")go("list");else if(location.hash==="#pa")go("pa");else if(location.hash==="#mv")go("mv");else if(location.hash==="#plan")go("plan");else if(location.hash==="#nm")go("nm");else go("dash");
+if(PUBLIC_NM)renderPublicNm();else if(location.hash==="#tasks")go("tasks");else if(location.hash==="#tb")go("tb");else if(location.hash==="#audits")go("list");else if(location.hash==="#pa")go("pa");else if(location.hash==="#mv")go("mv");else if(location.hash==="#plan")go("plan");else if(location.hash==="#nm")go("nm");else go("dash");
 initCaps();
 </script>
 </body></html>
