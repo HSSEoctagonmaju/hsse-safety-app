@@ -861,7 +861,7 @@ function newAudit(){
   return {id:uid(),formId:formIdFor(now),status:"draft",draftDevice:DEVICE_ID||null,createdByName:(typeof session!=="undefined"&&session?.name)||"",createdAt:now.toISOString(),updatedAt:now.toISOString(),createdBy:me||null,
     project:"HSSE Dept",company:"Octagon Group of Companies (P)",
     site:"",client:"",conductedOn:localDT(now).slice(0,10),work:"",auditBy:"",engineer:"",contractor:"",contractorOther:"",manpower:"",
-    sharingPhotos:[],sectionPhotos:{},answers:{},sigAuditor:"",sigAck:"",ackName:"",closedAt:null};
+    sharingPhotos:[],sectionPhotos:{},siteActPhotos:[],siteActRemark:"",answers:{},sigAuditor:"",sigAck:"",ackName:"",closedAt:null};
 }
 function go(v,id){
   if(driveLoaded&&needLogin()){showLogin();return}
@@ -974,6 +974,13 @@ function renderForm(){
    ${on===false?`<div class="off-note">Not involved at this site · ${s.qs.length} question${s.qs.length>1?"s":""} recorded as N/A</div>`:""}
    </section>`}).join("")}
 
+   <section class="card" id="sec-act"><div class="card-h"><h2>Site activity</h2></div><div class="card-b"><div class="grid2">
+     <div class="fld full"><span class="lbl">Photo attach</span>
+       ${photosHTML(a.siteActPhotos,"act",true)}
+       <div class="q-tools"><button class="small-btn" data-addph="act">+ Add photo</button><span class="muted" style="font-size:13px">Photos of the work going on at site</span></div></div>
+     <div class="fld full"><label for="f_siteActRemark">Remark</label><textarea id="f_siteActRemark" data-f="siteActRemark" rows="3" placeholder="e.g. Canopy light installation in progress, 6 workers at site">${esc(a.siteActRemark||"")}</textarea></div>
+   </div></div></section>
+
    <section class="card" id="sec-ack"><div class="card-h"><h2>Acknowledge</h2></div><div class="card-b"><div class="grid2">
      ${selFld("ackName","Name of PH / WL",a.ackName,ENGINEERS,"Select PH / WL…",false)}
      ${sigHTML("sigAck","Acknowledge by PH / WL",a.sigAck)}
@@ -1046,6 +1053,7 @@ function bindInputs(root){
 }
 function photoList(key){
   if(key==="share")return current.sharingPhotos||(current.sharingPhotos=[]);
+  if(key==="act")return current.siteActPhotos||(current.siteActPhotos=[]);
   if(key.startsWith("sec:")){const s=key.slice(4);current.sectionPhotos=current.sectionPhotos||{};return current.sectionPhotos[s]||(current.sectionPhotos[s]=[])}
   const a=ansOf(key.slice(2));return a.p||(a.p=[]);
 }
@@ -1091,7 +1099,7 @@ function updateScore(){
   const sc=score(current);
   for(const s of SECTIONS){const p=sc.per[s.id];const el=document.querySelector(`[data-sc="${s.id}"]`);
     if(el)el.textContent=p.on===undefined?"Choose Yes / No":p.on===false?"Not involved":p.u===s.qs.length?`0 / ${s.qs.length} answered`:(p.y+p.n)?`${p.y} / ${p.y+p.n} · ${pctTxt(p.y/(p.y+p.n)*100)}`:p.u?`${s.qs.length-p.u} / ${s.qs.length} answered`:"All N/A"}
-  $("#jump").innerHTML=`<a href="#sec-details" data-jump="sec-details">Details</a>`+SECTIONS.map(s=>{const p=sc.per[s.id];return `<a href="#sec-${s.id}" data-jump="sec-${s.id}" class="${p.on===false?"off":p.n?"has-nc":p.on&&p.u===0?"done":""}">${esc(s.title.replace("Machineries – ",""))}</a>`}).join("")+`<a href="#sec-ack" data-jump="sec-ack">Acknowledge</a>`;
+  $("#jump").innerHTML=`<a href="#sec-details" data-jump="sec-details">Details</a>`+SECTIONS.map(s=>{const p=sc.per[s.id];return `<a href="#sec-${s.id}" data-jump="sec-${s.id}" class="${p.on===false?"off":p.n?"has-nc":p.on&&p.u===0?"done":""}">${esc(s.title.replace("Machineries – ",""))}</a>`}).join("")+`<a href="#sec-act" data-jump="sec-act">Site activity</a><a href="#sec-ack" data-jump="sec-ack">Acknowledge</a>`;
   $("#jump").querySelectorAll("a").forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById(a.dataset.jump).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})});
   $("#scorebar").innerHTML=`<div class="scorebar-in">
     <div class="meter"><div class="track"><div class="fill" style="width:${sc.answered/sc.total*100}%"></div></div>
@@ -1180,6 +1188,10 @@ function reportBody(a,ed){
        ${an.c?`<div class="c"><b>Comment:</b> ${esc(an.c)}</div>`:""}
        ${an.p?.length?`<div class="c">${photosHTML(an.p,"",false)}</div>`:""}</div>`}).join("")}
    </div></section>`}).join("")}
+   <section class="card"><div class="card-h"><h2>Site activity</h2><span class="sc">${a.siteActPhotos?.length||0} photo${a.siteActPhotos?.length===1?"":"s"}</span></div><div class="card-b"><div class="kv">
+     <div>Photo</div><div>${a.siteActPhotos?.length?photosHTML(a.siteActPhotos,"",false):"–"}</div>
+     <div>Remark</div><div style="white-space:pre-wrap">${esc(a.siteActRemark||"–")}</div>
+   </div></div></section>
    <section class="card"><div class="card-h"><h2>Acknowledge</h2></div><div class="card-b"><div class="kv">
      <div>Name of PH / WL</div><div>${esc(a.ackName||"–")}</div>
      <div>Acknowledge by PH / WL</div><div>${a.sigAck?`<img src="${a.sigAck}" alt="PH/WL signature" style="height:70px;background:#fff;border-radius:4px">`:"–"}</div>
@@ -1348,10 +1360,10 @@ async function restoreAll(file){
   go(view);
 }
 function exportCsv(){
-  const cols=["Form ID","Status","Site","Client","Conducted on","Work","Audit by","Site Engineer/Supervisor","Contractor","Contractor (other)","Manpower","Comply","Not comply","N/A","Score %",...ALLQ.map(q=>`${SECTIONS.find(s=>s.qs.includes(q)).title} ${q.no}`)];
+  const cols=["Form ID","Status","Site","Client","Conducted on","Work","Audit by","Site Engineer/Supervisor","Contractor","Contractor (other)","Manpower","Comply","Not comply","N/A","Score %",...ALLQ.map(q=>`${SECTIONS.find(s=>s.qs.includes(q)).title} ${q.no}`),"Site activity remark","Site activity photos"];
   const cell=v=>`"${String(v??"").replace(/"/g,'""')}"`;
   const rows=[...audits.values()].map(a=>{const sc=score(a);return [a.formId,a.status,a.site,a.client,(a.conductedOn||"").slice(0,10),a.work,a.auditBy,a.engineer,a.contractor,a.contractorOther,a.manpower,sc.y,sc.n,sc.x,sc.pct==null?"":sc.pct.toFixed(1),
-    ...ALLQ.map(q=>{const an=a.answers[q.id]||{};if(secState(a,SEC_OF[q.id])===false)return "N/A (section not involved)";const v={Y:"Comply",N:"Not comply",NA:"N/A"}[eff(a,q)]||"";return v+(an.c?` – ${an.c}`:"")})]});
+    ...ALLQ.map(q=>{const an=a.answers[q.id]||{};if(secState(a,SEC_OF[q.id])===false)return "N/A (section not involved)";const v={Y:"Comply",N:"Not comply",NA:"N/A"}[eff(a,q)]||"";return v+(an.c?` – ${an.c}`:"")}),a.siteActRemark||"",a.siteActPhotos?.length||0]});
   save(`hsse-site-audits-${localDT(new Date()).slice(0,10)}.csv`,[cols,...rows].map(r=>r.map(cell).join(",")).join("\r\n"));
 }
 
@@ -1844,14 +1856,14 @@ async function buildDrivePayload0(type,id){
     const ncs=ALLQ.filter(q=>eff(a,q)==="N").map(q=>`${SEC_OF[q.id].title} ${q.no}: ${a.answers[q.id]?.c||""}`);
     const photos=await photoPayload([["Sharing photo",a.sharingPhotos],...SECTIONS.map(s=>[s.title,secState(a,s)===true?a.sectionPhotos?.[s.id]:[]]),
       ...ALLQ.filter(q=>secState(a,SEC_OF[q.id])===true).map(q=>[`${SEC_OF[q.id].title} ${q.no}`,a.answers[q.id]?.p]),
-      ...auditFindings(a).map(f=>[`${f.s.title} ${f.q.no} AFTER`,f.fx.p])]);
+      ...auditFindings(a).map(f=>[`${f.s.title} ${f.q.no} AFTER`,f.fx.p]),["Site activity",a.siteActPhotos]]);
     const fds=auditFindings(a);let docs;if(fds.length){try{docs=[{name:findingsFilename(a),type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",data:await blobToB64(await findingsDocx(a))}]}catch(e){}}
     return {type,id,month:month(a.conductedOn),folderName:`${(a.conductedOn||"").slice(0,10)} ${a.site||"Site"}`.trim(),
       pdf:{name:args.filename,data:await blobToB64(pdf)},photos,docs,
       row:[["Status","Closed"],["Conducted on",a.conductedOn||""],["Location site",a.site],["Client",a.client],["Work conducted",a.work],["Audit by",a.auditBy],
         ["Site Engineer / Supervisor",a.engineer],["Contractor / Installer",[a.contractor,a.contractorOther].filter(Boolean).join(", ")],["Man-power",a.manpower],
         ["Score %",sc.pct==null?"":Math.round(sc.pct*10)/10],["Comply",sc.y],["Not comply",sc.n],["N/A",sc.x],
-        ["Sections not involved",SECTIONS.filter(s=>secState(a,s)===false).map(s=>s.title).join(", ")],["Not comply findings",ncs.join("\n")],["Findings closed",fds.length?`${fds.filter(f=>fixDone(f.fx)).length} / ${fds.length}`:""],
+        ["Sections not involved",SECTIONS.filter(s=>secState(a,s)===false).map(s=>s.title).join(", ")],["Not comply findings",ncs.join("\n")],["Findings closed",fds.length?`${fds.filter(f=>fixDone(f.fx)).length} / ${fds.length}`:""],["Site activity remark",a.siteActRemark||""],["Site activity photos",a.siteActPhotos?.length||0],
         ["PH / WL",a.ackName],["Submitted",a.closedAt?fmtDT(a.closedAt):""]].map(([k,v])=>[k,sheetSafe(v)])};
   }
   if(type==="task"){
