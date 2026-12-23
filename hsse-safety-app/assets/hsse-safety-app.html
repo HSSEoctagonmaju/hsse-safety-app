@@ -538,6 +538,20 @@ body:has(.tabs[hidden]) .hb,body:has(.tabs[hidden]) .me,body:has(.tabs[hidden]) 
 .sum button{border:0;border-radius:12px;padding:12px 6px;text-align:center;background:var(--surface-2);cursor:pointer;color:var(--ink)}
 .sum b{display:block;font-family:var(--f-display);font-size:26px;line-height:1.1}.sum small{font-size:12px;color:var(--ink-2)}
 .dash-more h2{font-size:18px;margin:6px 0 0}
+
+/* near miss & potential accident */
+.nmcats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+@media(max-width:520px){.nmcats{grid-template-columns:1fr}}
+.nmcats button{display:flex;align-items:center;gap:10px;border:2px solid var(--line);background:var(--surface);border-radius:10px;padding:12px;cursor:pointer;font-weight:700;text-align:left;color:var(--ink)}
+.nmcats button .ic{width:24px;height:24px;flex:none}
+.nmcats button small{display:block;font-weight:500;font-size:12px;color:var(--ink-2)}
+.nmcats button[aria-pressed="true"].NM{border-color:#ea7a0a;background:#fff4e5;color:#7c2d12}
+.nmcats button[aria-pressed="true"].PA{border-color:#dc2626;background:#fee2e2;color:#7f1d1d}
+.nmcats button[aria-pressed="true"].GF{border-color:#16a34a;background:#dcfce7;color:#14532d}
+.nmcats button[aria-pressed="true"] small{color:inherit}
+.nmpill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;display:inline-block}
+.nmpill.NM{background:#ffedd5;color:#9a3412}.nmpill.PA{background:#fee2e2;color:#991b1b}.nmpill.GF{background:#dcfce7;color:#166534}
+.nmrow .tbtopic{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 
 <header class="bar"><div class="bar-in">
@@ -554,7 +568,7 @@ body:has(.tabs[hidden]) .hb,body:has(.tabs[hidden]) .me,body:has(.tabs[hidden]) 
   <button class="me" id="meBtn" aria-label="Account"><span class="av" id="meAv">HS</span><span class="me-t"><b id="meName">HSSE Team</b><small>HSSE · Safety Department</small></span></button>
 </div></header>
 
-<nav class="tabs side" aria-label="Sections"><div class="side-logo"><img id="sideLogo" alt="Octagon"><span>HSSE Safety<small>Safety Department</small></span></div><button data-tab="dash" aria-current="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></button><div class="side-sep">Planning</div><button data-tab="mv" aria-current="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8 13h3M13 13h3M8 16.5h3"/></svg><span>Movement planning</span></button><button data-tab="plan" aria-current="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M12 11.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6"/></svg><span>HSSE Plan</span></button><div class="side-sep">Inspections &amp; records</div><button data-tab="list" aria-current="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6v3H9zM7.5 5H5v16h14V5h-2.5M9 13l2 2 4-4"/></svg><span>Site audits</span></button><button data-tab="tasks" aria-current="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L8 4.5M3.5 12l1.5 1.5L8 10.5M3.5 18l1.5 1.5L8 16.5"/></svg><span>Task updates</span></button><button data-tab="tb" aria-current="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l6 4V6L7 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg><span>Toolbox meeting</span></button><button data-tab="pa" aria-current="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l6 4v-4l6 4V5h6v16zM7 17.5h2M12 17.5h2M17 17.5h2"/></svg><span>Production audit</span></button><div class="side-foot">Zero Accident, Our Commitment</div></nav><div class="scrim" id="scrim"></div>
+<nav class="tabs side" aria-label="Sections"><div class="side-logo"><img id="sideLogo" alt="Octagon"><span>HSSE Safety<small>Safety Department</small></span></div><button data-tab="dash" aria-current="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></button><div class="side-sep">Planning</div><button data-tab="mv" aria-current="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8 13h3M13 13h3M8 16.5h3"/></svg><span>Movement planning</span></button><button data-tab="plan" aria-current="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M12 11.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6"/></svg><span>HSSE Plan</span></button><div class="side-sep">Inspections &amp; records</div><button data-tab="list" aria-current="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6v3H9zM7.5 5H5v16h14V5h-2.5M9 13l2 2 4-4"/></svg><span>Site audits</span></button><button data-tab="tasks" aria-current="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L8 4.5M3.5 12l1.5 1.5L8 10.5M3.5 18l1.5 1.5L8 16.5"/></svg><span>Task updates</span></button><button data-tab="tb" aria-current="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l6 4V6L7 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg><span>Toolbox meeting</span></button><button data-tab="pa" aria-current="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l6 4v-4l6 4V5h6v16zM7 17.5h2M12 17.5h2M17 17.5h2"/></svg><span>Production audit</span></button><button data-tab="nm" aria-current="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5L21.5 20h-19zM12 10v4.5M12 17.4v.2"/></svg><span>Near miss report</span></button><div class="side-foot">Zero Accident, Our Commitment</div></nav><div class="scrim" id="scrim"></div>
 <main class="wrap" id="app"></main>
 <div id="scorebar" class="scorebar" hidden></div>
 <div id="modal" hidden></div>
@@ -717,7 +731,7 @@ async function initCaps(){
   startShared(timer);
 }
 function startShared(timer){
-  subscribeTasks();subscribeTb();subscribePa();subscribeMv();subscribePl();
+  subscribeTasks();subscribeTb();subscribeNm();subscribePa();subscribeMv();subscribePl();
   db.collection("audits").onSnapshot(snap=>{
     clearTimeout(timer);
     const m=new Map();snap.docs.forEach(d=>{if(d.exists){const v=d.data();m.set(v.id,v)}});
@@ -731,12 +745,12 @@ function startShared(timer){
 async function useLocal(){
   if(mode==="shared"&&loaded)return;
   mode="local";db=null;
-  const [A,T,B,PA,MV,PL]=await Promise.all(["hsse-audits","hsse-tasks","hsse-toolbox","hsse-production","hsse-movement","hsse-plan"].map(devGet));pas=new Map((PA||[]).map(r=>[r.id,r]));paLoaded=true;moves=new Map((MV||[]).map(r=>[r.id,r]));mvLoaded=true;plans=new Map((PL||[]).map(r=>[r.id,r]));plLoaded=true;
+  const [A,T,B,PA,MV,PL,NM]=await Promise.all(["hsse-audits","hsse-tasks","hsse-toolbox","hsse-production","hsse-movement","hsse-plan","hsse-nearmiss"].map(devGet));nms=new Map((NM||[]).map(r=>[r.id,r]));nmLoaded=true;pas=new Map((PA||[]).map(r=>[r.id,r]));paLoaded=true;moves=new Map((MV||[]).map(r=>[r.id,r]));mvLoaded=true;plans=new Map((PL||[]).map(r=>[r.id,r]));plLoaded=true;
   audits=new Map((A||[]).map(a=>[a.id,a]));tasks=new Map((T||[]).map(t=>[t.id,t]));tbs=new Map((B||[]).map(t=>[t.id,t]));loaded=tasksLoaded=tbLoaded=true;
   await loadDrive();
   if(needLogin()){showLogin();return}
   showAccountButton();
-  if(view==="list")renderList();if(view==="tasks")renderTasks();if(view==="tb")renderTb();if(view==="drive")renderDrive();if(view==="dash")renderDash();if(view==="mv")renderMv();if(view==="plan")renderPlan();
+  if(view==="list")renderList();if(view==="tasks")renderTasks();if(view==="tb")renderTb();if(view==="nm")renderNm();if(view==="drive")renderDrive();if(view==="dash")renderDash();if(view==="mv")renderMv();if(view==="plan")renderPlan();
   processDriveQueue();pullSync();
 }
 let saveChain=Promise.resolve(), saveTimer=null, dirty=false;
@@ -852,13 +866,13 @@ function go(v,id){
   view=v;document.body.dataset.view=v;document.body.classList.remove("drawer");
   if(id!==undefined){const a=audits.get(id);current=a?structuredClone(a):null}
   $("#btnHome").hidden=!(v==="form"||v==="report");
-  const tab=TABOF[v]||"list";$("#btnNew").textContent={dash:"+ New audit",list:"+ New audit",tasks:"+ New task",tb:"+ New toolbox",pa:"+ New audit",mv:"",plan:""}[tab];$("#btnNew").hidden=tab==="mv"||tab==="plan"||tab==="dash";$("#app").classList.toggle("wide",v==="dash"||v==="mv"||v==="plan");
+  const tab=TABOF[v]||"list";$("#btnNew").textContent={dash:"+ New audit",list:"+ New audit",tasks:"+ New task",tb:"+ New toolbox",pa:"+ New audit",nm:"+ New report",mv:"",plan:""}[tab];$("#btnNew").hidden=tab==="mv"||tab==="plan"||tab==="dash";$("#app").classList.toggle("wide",v==="dash"||v==="mv"||v==="plan");
   document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-current",String(b.dataset.tab===tab)));
   $("#scorebar").hidden=v!=="form";
   if(v!=="form")setSave("");
   try{history.replaceState(null,"",v==="dash"?location.pathname+location.search:"#"+(v==="list"?"audits":tab==="list"?v:tab))}catch(e){}
   window.scrollTo(0,0);setTimeout(refreshDriveChips,0);setTimeout(refreshShell,0);
-  if(v==="list")renderList();else if(v==="form")renderForm();else if(v==="tasks")renderTasks();else if(v==="task")renderTaskEdit();else if(v==="tb")renderTb();else if(v==="dash")renderDash();else if(v==="pa")renderPa();else if(v==="mv")renderMv();else if(v==="plan")renderPlan();else if(v==="paedit")renderPaEdit();else if(v==="paview")renderPaView();else if(v==="drive")renderDrive();else if(v==="tbedit")renderTbEdit();else if(v==="tbview")renderTbView();else renderReport();
+  if(v==="list")renderList();else if(v==="form")renderForm();else if(v==="tasks")renderTasks();else if(v==="task")renderTaskEdit();else if(v==="tb")renderTb();else if(v==="dash")renderDash();else if(v==="pa")renderPa();else if(v==="mv")renderMv();else if(v==="plan")renderPlan();else if(v==="paedit")renderPaEdit();else if(v==="paview")renderPaView();else if(v==="drive")renderDrive();else if(v==="tbedit")renderTbEdit();else if(v==="tbview")renderTbView();else if(v==="nm")renderNm();else if(v==="nmedit")renderNmEdit();else if(v==="nmview")renderNmView();else renderReport();
 }
 
 /* ============ LIST VIEW ============ */
@@ -1315,16 +1329,16 @@ function tbPdfArgs(t){
     body:tbBody(t),footer:`Toolbox Meeting · ${t.location||""}`,filename:`Toolbox-Meeting-${t.date}-${(t.time||"").replace(":","")}-${slug(t.location)||"Factory"}.pdf`};
 }
 function backupAll(){
-  const data={app:"hsse-safety",version:1,exportedAt:new Date().toISOString(),audits:[...audits.values()],tasks:[...tasks.values()],toolbox:[...tbs.values()],production:[...pas.values()],movement:[...moves.values()],hsseplan:[...plans.values()]};
+  const data={app:"hsse-safety",version:1,exportedAt:new Date().toISOString(),audits:[...audits.values()],tasks:[...tasks.values()],toolbox:[...tbs.values()],production:[...pas.values()],nearmiss:[...nms.values()],movement:[...moves.values()],hsseplan:[...plans.values()]};
   save(`hsse-safety-backup-${localDT(new Date()).slice(0,10)}.json`,JSON.stringify(data));
 }
 async function restoreAll(file){
   if(!file)return;let d;try{d=JSON.parse(await file.text())}catch(e){toast("This file is not an HSSE Safety backup");return}
   if(!d||d.app!=="hsse-safety"){toast("This file is not an HSSE Safety backup");return}
   const merge=(map,arr)=>{let n=0;for(const r of arr||[]){if(!r||!r.id)continue;const cur=map.get(r.id);if(!cur||(r.updatedAt||"")>(cur.updatedAt||"")){map.set(r.id,r);n++}}return n};
-  const n=merge(audits,d.audits)+merge(tasks,d.tasks)+merge(tbs,d.toolbox)+merge(pas,d.production)+merge(moves,d.movement)+merge(plans,d.hsseplan);
-  try{if(mode==="shared"){for(const [c,m] of [["audits",audits],["tasks",tasks],["toolbox",tbs],["production",pas],["movement",moves],["hsseplan",plans]])for(const r of m.values())await db.collection(c).doc(r.id).set(r)}
-    else{await IDB.set("hsse-audits",[...audits.values()]);await IDB.set("hsse-tasks",[...tasks.values()]);await IDB.set("hsse-toolbox",[...tbs.values()]);await IDB.set("hsse-production",[...pas.values()]);await IDB.set("hsse-movement",[...moves.values()]);await IDB.set("hsse-plan",[...plans.values()])}
+  const n=merge(audits,d.audits)+merge(tasks,d.tasks)+merge(tbs,d.toolbox)+merge(pas,d.production)+merge(nms,d.nearmiss)+merge(moves,d.movement)+merge(plans,d.hsseplan);
+  try{if(mode==="shared"){for(const [c,m] of [["audits",audits],["tasks",tasks],["toolbox",tbs],["production",pas],["nearmiss",nms],["movement",moves],["hsseplan",plans]])for(const r of m.values())await db.collection(c).doc(r.id).set(r)}
+    else{await IDB.set("hsse-audits",[...audits.values()]);await IDB.set("hsse-tasks",[...tasks.values()]);await IDB.set("hsse-toolbox",[...tbs.values()]);await IDB.set("hsse-production",[...pas.values()]);await IDB.set("hsse-nearmiss",[...nms.values()]);await IDB.set("hsse-movement",[...moves.values()]);await IDB.set("hsse-plan",[...plans.values()])}
     toast(`Restored ${n} record${n===1?"":"s"}`)}catch(e){toast("Could not restore – storage is full or not available")}
   go(view);
 }
@@ -1489,7 +1503,7 @@ setInterval(()=>{document.querySelectorAll("[data-rem]").forEach(el=>{const t=vi
 
 /* ============ TOOLBOX MEETING ============ */
 let tbs=new Map(), tbLoaded=false, curTb=null, tbFilter={q:""};
-const TABOF={plan:"plan",mv:"mv",pa:"pa",paedit:"pa",paview:"pa",dash:"dash",drive:"list",list:"list",form:"list",report:"list",tasks:"tasks",task:"tasks",tb:"tb",tbedit:"tb",tbview:"tb"};
+const TABOF={plan:"plan",mv:"mv",pa:"pa",paedit:"pa",paview:"pa",dash:"dash",drive:"list",list:"list",form:"list",report:"list",tasks:"tasks",task:"tasks",tb:"tb",tbedit:"tb",tbview:"tb",nm:"nm",nmedit:"nm",nmview:"nm"};
 function tbPeople(){return {safety:AUDITORS,site:ENGINEERS.filter(n=>n!=="Not Available")}}
 function subscribeTb(){
   db.collection("toolbox").onSnapshot(snap=>{const m=new Map();snap.docs.forEach(d=>{if(d.exists){const v=d.data();m.set(v.id,v)}});tbs=m;tbLoaded=true;
@@ -1598,12 +1612,120 @@ function exportTbCsv(){
   save(`hsse-toolbox-${localDT(new Date()).slice(0,10)}.csv`,[cols,...rows].map(r=>r.map(cell).join(",")).join("\r\n"));
 }
 
+
+/* ============ NEAR MISS & POTENTIAL ACCIDENT ============ */
+const NM_CAT={NM:{l:"Near miss",d:"Something nearly caused injury or damage",col:"#ea7a0a",ic:"alert"},PA:{l:"Potential accident",d:"An unsafe act or condition that could cause an accident",col:"#dc2626",ic:"shield"},GF:{l:"Good finding",d:"A good safety practice worth sharing",col:"#16a34a",ic:"star"}};
+let nms=new Map(), nmLoaded=false, curNm=null, nmFilter={q:"",cat:"all"};
+function subscribeNm(){
+  db.collection("nearmiss").onSnapshot(snap=>{const m=new Map();snap.docs.forEach(d=>{if(d.exists){const v=d.data();m.set(v.id,v)}});nms=m;nmLoaded=true;
+    if(view==="nm")keepFocus(renderNm);else if(view==="dash")keepFocus(renderDash);else if(view==="nmview"&&curNm&&nms.get(curNm.id)){curNm=structuredClone(nms.get(curNm.id));renderNmView()}},
+    ()=>{if(!nmLoaded){nmLoaded=true;if(view==="nm")renderNm()}});
+}
+async function saveNm(r){nms.set(r.id,r);if(mode==="shared")await db.collection("nearmiss").doc(r.id).set(r);else await IDB.set("hsse-nearmiss",[...nms.values()])}
+function newNm(){const n=new Date();const who=(typeof session!=="undefined"&&session?.name)||"";return {id:uid(),reporter:who,date:localDT(n).slice(0,10),time:localDT(n).slice(11,16),location:"",category:"",comment:"",photos:[],createdAt:n.toISOString(),updatedAt:n.toISOString(),createdBy:me||null,createdByName:who,_new:true}}
+function nmPill(c){return NM_CAT[c]?`<span class="nmpill ${c}">${NM_CAT[c].l}</span>`:""}
+function renderNm(){
+  if(view!=="nm")return;
+  const arr=[...nms.values()].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  const ym=localDT(new Date()).slice(0,7),yr=ym.slice(0,4);const yArr=arr.filter(r=>(r.date||"").startsWith(yr));
+  const q=nmFilter.q.toLowerCase();const shown=arr.filter(r=>(nmFilter.cat==="all"||r.category===nmFilter.cat)&&(!q||[r.reporter,r.location,r.comment,r.date,NM_CAT[r.category]?.l].join(" ").toLowerCase().includes(q)));
+  const fbtn=(k,l,n)=>`<button class="chipbtn" data-nmcat="${k}" aria-pressed="${nmFilter.cat===k}">${l} · ${n}</button>`;
+  $("#app").innerHTML=`
+   <div><h1>Near Miss &amp; Potential Accident</h1><div class="muted">Report a near miss, a potential accident or a good finding with a photo, so the team can act on it.</div></div>
+   <div class="tiles">
+     <div class="tile"><div class="k">This month</div><div class="v">${arr.filter(r=>(r.date||"").startsWith(ym)).length}</div></div>
+     <div class="tile"><div class="k">Near miss · ${yr}</div><div class="v" style="color:#c2410c">${yArr.filter(r=>r.category==="NM").length}</div></div>
+     <div class="tile"><div class="k">Potential accident · ${yr}</div><div class="v" style="color:#b91c1c">${yArr.filter(r=>r.category==="PA").length}</div></div>
+     <div class="tile"><div class="k">Good finding · ${yr}</div><div class="v" style="color:#15803d">${yArr.filter(r=>r.category==="GF").length}</div></div>
+   </div>
+   <div class="chips">${fbtn("all","All",arr.length)}${Object.entries(NM_CAT).map(([k,c])=>fbtn(k,c.l,arr.filter(r=>r.category===k).length)).join("")}</div>
+   <div class="toolbar"><input id="nmq" type="search" placeholder="Search location, comment, person…" value="${esc(nmFilter.q)}" aria-label="Search reports"><button class="btn" id="btnNmCsv">Export CSV</button></div>
+   <div class="list">${!nmLoaded?`<div class="empty">Loading reports…</div>`:shown.length?shown.map(r=>`
+     <button class="tbrow nmrow" data-nm="${r.id}">
+       <div class="tbthumb">${r.photos?.[0]?`<img alt="" data-ph='${esc(JSON.stringify(r.photos[0]))}'>`:""}${r.photos?.length>1?`<span>+${r.photos.length-1}</span>`:""}</div>
+       <div class="tbinfo"><div class="tbdate">${nmPill(r.category)} ${fmtD(r.date)} · ${fmtTime(r.time)}</div>
+         <div class="tbtopic">${esc(r.comment||"")}</div>
+         <div class="tk-meta">${esc(r.location||"–")} · by ${esc(r.reporter||"–")}</div></div>
+     </button>`).join(""):`<div class="empty">${arr.length?"No reports match your search.":"No reports yet. Tap <b>+ New report</b> to report a near miss, potential accident or good finding."}</div>`}</div>`;
+  hydratePhotos($("#app"));
+  $("#nmq").oninput=e=>{nmFilter.q=e.target.value;const pos=e.target.selectionStart;renderNm();const f=$("#nmq");f.focus();f.setSelectionRange(pos,pos)};
+  document.querySelectorAll("[data-nmcat]").forEach(b=>b.onclick=()=>{nmFilter.cat=b.dataset.nmcat;renderNm()});
+  $("#btnNmCsv").onclick=exportNmCsv;
+  document.querySelectorAll("[data-nm]").forEach(b=>b.onclick=()=>{curNm=structuredClone(nms.get(b.dataset.nm));go("nmview")});
+}
+function nmBody(r){return `
+   <section class="card"><div class="card-h"><h2>Report details</h2>${nmPill(r.category)}</div><div class="card-b"><div class="kv">
+     <div>Category</div><div>${esc(NM_CAT[r.category]?.l||"–")}</div>
+     <div>Submitted by</div><div>${esc(r.reporter||"–")}</div>
+     <div>Date captured</div><div>${fmtD(r.date)}</div>
+     <div>Time</div><div>${fmtTime(r.time)||"–"}</div>
+     <div>Location</div><div>${esc(r.location||"–")}</div>
+     <div>Comment</div><div style="white-space:pre-wrap">${esc(r.comment||"–")}</div>
+   </div></div></section>
+   <section class="card"><div class="card-h"><h2>Photo</h2><span class="sc">${r.photos?.length||0} photo${r.photos?.length===1?"":"s"}</span></div><div class="card-b" style="padding-top:12px">
+     ${r.photos?.length?`<div class="photos tbbig">${r.photos.map(p=>`<div class="ph"><img alt="Report photo" data-ph='${esc(JSON.stringify(p))}'></div>`).join("")}</div>`:`<div class="muted">No photo</div>`}
+   </div></section>`}
+function nmPdfArgs(r){const c=NM_CAT[r.category]?.l||"Report";
+  return {brand:"Near Miss & Potential Accident",title:r.location||c,sub:`${esc(c)} · ${fmtD(r.date)} · ${fmtTime(r.time)} · by ${esc(r.reporter||"–")}`,
+    body:nmBody(r),footer:`${c} · ${r.location||""}`,filename:`HSSE-${slug(c)}-${r.date}-${(r.time||"").replace(":","")}-${slug(r.location)||"Site"}.pdf`};
+}
+function renderNmView(){
+  const r=curNm;if(!r){go("nm");return}
+  $("#app").innerHTML=`<div class="rep-head"><div><h1>${esc(r.location||"Report")}</h1><div class="muted">${esc(NM_CAT[r.category]?.l||"")} · ${fmtD(r.date)} · ${fmtTime(r.time)} · by ${esc(r.reporter||"–")}</div>${driveChip("nearmiss",r.id)}</div>
+     <div class="toolbar"><button class="btn" id="nmBack">All reports</button><button class="btn" id="nmEdit">Edit</button><button class="btn brand" id="nmPdf">Download PDF</button></div></div>${nmBody(r)}`;
+  hydratePhotos($("#app"));
+  $("#nmBack").onclick=()=>go("nm");$("#nmEdit").onclick=()=>go("nmedit");
+  $("#nmPdf").onclick=()=>makePdf({...nmPdfArgs(curNm),btn:$("#nmPdf")});
+}
+function renderNmEdit(){
+  const r=curNm;if(!r){go("nm");return}
+  $("#app").innerHTML=`
+   <div class="rep-head"><div><h1>${r._new?"New report":"Edit report"}</h1><div class="muted">Near miss, potential accident or good finding – all fields are required.</div></div></div>
+   <section class="card"><div class="card-h"><h2>Report</h2></div><div class="card-b"><div class="grid2">
+     <div class="fld full"><span class="lbl req" id="nm_catL">Category</span><div class="nmcats" role="group" aria-labelledby="nm_catL">
+       ${Object.entries(NM_CAT).map(([k,c])=>`<button type="button" class="${k}" data-setcat="${k}" aria-pressed="${r.category===k}"><span style="color:${c.col}">${ic(c.ic)}</span><span>${c.l}<small>${c.d}</small></span></button>`).join("")}</div></div>
+     <div class="fld full"><label class="req" for="nm_by">Name who submit</label><input id="nm_by" value="${esc(r.reporter)}" placeholder="Your name"></div>
+     <div class="fld"><label class="req" for="nm_date">Date captured</label><input id="nm_date" type="date" value="${esc(r.date)}"></div>
+     <div class="fld"><label class="req" for="nm_time">Time</label><input id="nm_time" type="time" value="${esc(r.time)}"></div>
+     <div class="fld full"><label class="req" for="nm_loc">Location</label><input id="nm_loc" value="${esc(r.location)}" placeholder="e.g. PS Karak – canopy area"></div>
+     <div class="fld full"><span class="lbl req">Photo</span><div id="nm_ph"></div>
+       <div class="q-tools"><button class="small-btn" id="nm_add">+ Add photo</button><span class="muted" style="font-size:13px">At least 1 photo</span></div></div>
+     <div class="fld full"><label class="req" for="nm_c">Comment</label><textarea id="nm_c" rows="4" placeholder="What happened or what did you see? What should be done?">${esc(r.comment)}</textarea></div>
+   </div></div></section>
+   <div class="toolbar">${r._new?"":`<button class="btn danger" id="nm_del">Delete</button>`}<span style="flex:1"></span><button class="btn" id="nm_cancel">Cancel</button><button class="btn brand" id="nm_save">${r._new?"Submit":"Save changes"}</button></div>
+   <input type="file" id="nmFile" accept="image/*" multiple hidden>`;
+  const drawPh=()=>{const box=$("#nm_ph");box.innerHTML=`<div class="photos">${r.photos.map((p,i)=>`<div class="ph"><img alt="Report photo" data-ph='${esc(JSON.stringify(p))}'><button class="rm" data-nmrm="${i}" aria-label="Remove photo">×</button></div>`).join("")}</div>`;
+    hydratePhotos(box);box.querySelectorAll("[data-nmrm]").forEach(b=>b.onclick=()=>{r.photos.splice(+b.dataset.nmrm,1);drawPh()})};
+  drawPh();
+  document.querySelectorAll("[data-setcat]").forEach(b=>b.onclick=()=>{r.category=b.dataset.setcat;document.querySelectorAll("[data-setcat]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});
+  $("#nm_add").onclick=()=>{const inp=$("#nmFile");inp.value="";inp.onchange=async()=>{
+    const files=[...inp.files];if(!files.length)return;const row=$("#nm_ph .photos");
+    const ph=files.map(()=>{const d=document.createElement("div");d.className="ph loading";row.appendChild(d);return d});
+    for(let i=0;i<files.length;i++){try{r.photos.push(await storePhoto(files[i]))}catch(e){toast("A photo could not be added")}ph[i].remove()}
+    drawPh()};inp.click()};
+  $("#nm_cancel").onclick=()=>go(r._new?"nm":"nmview");
+  if($("#nm_del"))$("#nm_del").onclick=()=>confirmBox("Delete this report?","This removes the report and its photos for everyone.","Delete",async()=>{
+    nms.delete(r.id);driveSend("nearmiss",r.id);try{if(mode==="shared")await db.collection("nearmiss").doc(r.id).delete();else await IDB.set("hsse-nearmiss",[...nms.values()])}catch(e){toast("Could not delete – check your access")}curNm=null;go("nm");toast("Report deleted")});
+  $("#nm_save").onclick=async()=>{
+    r.reporter=$("#nm_by").value.trim();r.date=$("#nm_date").value;r.time=$("#nm_time").value;r.location=$("#nm_loc").value.trim();r.comment=$("#nm_c").value.trim();
+    const miss=[];if(!r.category)miss.push("Category – near miss, potential accident or good finding");if(!r.reporter)miss.push("Name who submit");if(!r.date)miss.push("Date captured");if(!r.time)miss.push("Time");if(!r.location)miss.push("Location");if(!r.photos.length)miss.push("Photo – attach at least 1 photo");if(!r.comment)miss.push("Comment");
+    if(miss.length){infoBox("Fill in the required fields",`<ul style="margin:0;padding-left:18px">${miss.map(m=>`<li>${esc(m)}</li>`).join("")}</ul>`);return}
+    const wasNew=r._new;delete r._new;r.updatedAt=new Date().toISOString();const btn=$("#nm_save");btn.disabled=true;
+    try{await saveNm(structuredClone(r));go("nmview");toast(wasNew?`${NM_CAT[r.category].l} report submitted`:"Changes saved");driveSend("nearmiss",r.id)}
+    catch(e){r._new=wasNew;btn.disabled=false;toast(e?.code==="invalid_argument"?"You have view-only access – not saved":"Not saved – check connection")}
+  };
+}
+function exportNmCsv(){
+  const cols=["Category","Date captured","Time","Submitted by","Location","Comment","Photos"];const cell=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const rows=[...nms.values()].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(r=>[NM_CAT[r.category]?.l||"",r.date,r.time,r.reporter,r.location,r.comment,r.photos?.length||0]);
+  save(`hsse-near-miss-${localDT(new Date()).slice(0,10)}.csv`,[cols,...rows].map(r=>r.map(cell).join(",")).join("\r\n"));
+}
 /* ============ SIGN-IN + GOOGLE DRIVE (GitHub address) ============ */
 // Outside claude.ai, team members sign in with the email + password kept in the "Users" tab of the
 // department's Google Sheet (checked by the department's Apps Script). Records stay on each device, and each
 // submitted audit, saved task and saved toolbox meeting is copied to Google Drive by the same script.
 let driveUrl="", session=null, driveLog=new Map(), driveBusy=false, driveLoaded=false;
-const DTYPE={audit:"Site audit",task:"Task",toolbox:"Toolbox meeting",production:"Production audit"};
+const DTYPE={audit:"Site audit",task:"Task",toolbox:"Toolbox meeting",production:"Production audit",nearmiss:"Near miss report"};
 function driveAvail(){return !window.claude}
 function sessionOk(){return !!(session&&session.token&&session.exp>Date.now())}
 function driveOn(){return driveAvail()&&!!driveUrl&&sessionOk()}
@@ -1651,7 +1773,7 @@ function showLogin(msg){
       $("#li_msg").textContent="";document.querySelector(".tabs").hidden=false;$("#btnNew").hidden=false;showAccountButton();
       toast(`Signed in as ${j.name}`);
       if(j.mustChange){go("drive");setTimeout(()=>{const x=$("#ac_msg");if(x)x.textContent="Please change the starting password your admin gave you."},50)}
-      else go(location.hash==="#tasks"?"tasks":location.hash==="#tb"?"tb":location.hash==="#audits"?"list":location.hash==="#pa"?"pa":location.hash==="#mv"?"mv":location.hash==="#plan"?"plan":"dash");
+      else go(location.hash==="#tasks"?"tasks":location.hash==="#tb"?"tb":location.hash==="#audits"?"list":location.hash==="#pa"?"pa":location.hash==="#mv"?"mv":location.hash==="#plan"?"plan":location.hash==="#nm"?"nm":"dash");
       processDriveQueue();pullSync();}
     catch(err){m(err.message);const b=$("#li_go");if(b)b.disabled=false}};
 }
@@ -1678,7 +1800,7 @@ async function photoPayload(list){
 /* the full record travels with each upload so other devices can sync it; photos become placeholders for the uploaded files */
 async function buildDrivePayload(type,id){
   lastPhotoIdx=new Map();const p=await buildDrivePayload0(type,id);
-  const live=({audit:audits,task:tasks,toolbox:tbs,production:pas,movement:moves,hsseplan:plans})[type]?.get(id);
+  const live=({audit:audits,task:tasks,toolbox:tbs,production:pas,nearmiss:nms,movement:moves,hsseplan:plans})[type]?.get(id);
   if(p&&!p.deleted&&live){const idx=lastPhotoIdx;
     p.record=JSON.parse(JSON.stringify(live,(k,v)=>{if(v&&typeof v==="object"&&!Array.isArray(v)&&["a","d","i","g"].includes(v.k)&&("id" in v||"data" in v)){
       if(idx.has(v))return {k:"p",i:idx.get(v),name:v.name||""};return v.k==="g"?v:undefined}return v}));}
@@ -1719,6 +1841,12 @@ async function buildDrivePayload0(type,id){
         ["Score %",sc.pct==null?"":Math.round(sc.pct*10)/10],["Rating",sc.band],...PA_SECTIONS.map(sec=>[`No.${sec.no} ${sec.title}`,`${sc.per[sec.no].t}/${sc.per[sec.no].max}`]),
         ["Low marks (1–2)",low.join("\n")],["Submitted",r.closedAt?fmtDT(r.closedAt):""]].map(([k,v])=>[k,sheetSafe(v)])};
   }
+  if(type==="nearmiss"){
+    const r=nms.get(id);if(!r)return {type,id,deleted:true};const args=nmPdfArgs(r);const pdf=await makePdf({...args,blobOnly:true});
+    return {type,id,month:month(r.date),folderName:`${r.date} ${(r.time||"").replace(":","")} ${NM_CAT[r.category]?.l||""} ${r.location||""}`.replace(/\s+/g," ").trim(),pdf:{name:args.filename,data:await blobToB64(pdf)},
+      photos:await photoPayload([[NM_CAT[r.category]?.l||"Photo",r.photos]]),
+      row:[["Category",NM_CAT[r.category]?.l||""],["Date captured",r.date],["Time",r.time],["Submitted by",r.reporter],["Location",r.location],["Comment",r.comment],["Photos",r.photos?.length||0]].map(([k,v])=>[k,sheetSafe(v)])};
+  }
   if(type==="toolbox"){
     const t=tbs.get(id);if(!t)return {type,id,deleted:true};const args=tbPdfArgs(t);const pdf=await makePdf({...args,blobOnly:true});
     return {type,id,month:month(t.date),folderName:`${t.date} ${(t.time||"").replace(":","")} ${t.location||"Toolbox"}`,pdf:{name:args.filename,data:await blobToB64(pdf)},
@@ -1735,9 +1863,9 @@ async function pullSync(){
     if(!(await devGet("sync-pushed-v2"))){const qq=await driveQueue();const now=Date.now();let ch=false;
       for(const [type,map] of [["audit",audits],["production",pas]])for(const r of map.values())if(r.status!=="closed"){if(!r.draftDevice){r.draftDevice=DEVICE_ID;r.createdByName=r.createdByName||session?.name||"";ch=true}if(r.draftDevice===DEVICE_ID&&!qq.some(x=>x.type===type&&x.id===r.id))qq.push({type,id:r.id,at:now})}
       if(ch){await IDB.set("hsse-audits",[...audits.values()]);await IDB.set("hsse-production",[...pas.values()])}await driveQueueSet(qq);await devPut("sync-pushed-v2",true)}
-    const mine=first?{audit:[...audits.values()].filter(a=>a.status==="closed").map(a=>a.id),task:[...tasks.keys()],toolbox:[...tbs.keys()],production:[...pas.values()].filter(r=>r.status==="closed").map(r=>r.id)}:null;
+    const mine=first?{audit:[...audits.values()].filter(a=>a.status==="closed").map(a=>a.id),task:[...tasks.keys()],toolbox:[...tbs.keys()],production:[...pas.values()].filter(r=>r.status==="closed").map(r=>r.id),nearmiss:[...nms.keys()]}:null;
     const j=await callServer(driveUrl,{type:"sync",token:session.token,since});
-    const maps={audit:[audits,"hsse-audits"],task:[tasks,"hsse-tasks"],toolbox:[tbs,"hsse-toolbox"],production:[pas,"hsse-production"],movement:[moves,"hsse-movement"],hsseplan:[plans,"hsse-plan"]};
+    const maps={audit:[audits,"hsse-audits"],task:[tasks,"hsse-tasks"],toolbox:[tbs,"hsse-toolbox"],production:[pas,"hsse-production"],nearmiss:[nms,"hsse-nearmiss"],movement:[moves,"hsse-movement"],hsseplan:[plans,"hsse-plan"]};
     const touched=new Set();const q=await driveQueue();
     for(const it of j.items||[]){const m=maps[it.type];if(!m)continue;const map=m[0];const local=map.get(it.id);const k=it.type+"_"+it.id;
       if(q.some(x=>x.type===it.type&&x.id===it.id))continue; // a change made here is still waiting to upload: keep it
@@ -1750,7 +1878,7 @@ async function pullSync(){
     if(first){await devPut("sync-pushed-v1",true);const now=Date.now();const qq=await driveQueue();
       for(const [type,ids] of Object.entries(mine))for(const id of ids)if(!qq.some(x=>x.type===type&&x.id===id))qq.push({type,id,at:now});
       await driveQueueSet(qq);processDriveQueue()}
-    if(touched.size){if(view==="plan")renderPlan();else if(view==="mv")renderMv();else if(view==="list")keepFocus(renderList);else if(view==="tasks")keepFocus(renderTasks);else if(view==="tb")keepFocus(renderTb);else if(view==="pa")keepFocus(renderPa);else if(view==="dash")keepFocus(renderDash);
+    if(touched.size){if(view==="plan")renderPlan();else if(view==="mv")renderMv();else if(view==="list")keepFocus(renderList);else if(view==="tasks")keepFocus(renderTasks);else if(view==="tb")keepFocus(renderTb);else if(view==="nm")keepFocus(renderNm);else if(view==="pa")keepFocus(renderPa);else if(view==="dash")keepFocus(renderDash);
       if(since)toast("New updates from your team")}
     refreshDriveChips();
   }catch(e){if(e&&e.code==="signed out"){session=null;await devPut("session",null);showLogin("Your sign-in has ended. Please sign in again – your records are safe on this device.")}}
@@ -1807,7 +1935,7 @@ async function renderDrive(){
     $("#dr_msg").innerHTML=`Connected. <a href="${esc(j.folderUrl)}" target="_blank" rel="noopener">Open Drive folder</a> · <a href="${esc(j.sheetUrl)}" target="_blank" rel="noopener">Open sheet</a>`}catch(e){msg(e.message)}};
   $("#dr_all").onclick=async()=>{const q=await driveQueue();const now=Date.now();let n=0;
     const add=(type,id)=>{if(!q.some(x=>x.type===type&&x.id===id)){q.push({type,id,at:now});n++}};
-    [...audits.values()].filter(a=>a.status==="closed").forEach(a=>add("audit",a.id));[...tasks.keys()].forEach(id=>add("task",id));[...tbs.keys()].forEach(id=>add("toolbox",id));[...pas.values()].filter(r=>r.status==="closed").forEach(r=>add("production",r.id));
+    [...audits.values()].filter(a=>a.status==="closed").forEach(a=>add("audit",a.id));[...tasks.keys()].forEach(id=>add("task",id));[...tbs.keys()].forEach(id=>add("toolbox",id));[...nms.keys()].forEach(id=>add("nearmiss",id));[...pas.values()].filter(r=>r.status==="closed").forEach(r=>add("production",r.id));
     await driveQueueSet(q);msg(`${n} record${n===1?"":"s"} added to the upload list. Keep this page open until they finish.`);processDriveQueue()};
   $("#pwForm").onsubmit=async e=>{e.preventDefault();const m=t=>$("#ac_msg").textContent=t;
     const o=$("#ac_old").value,n1=$("#ac_new").value,n2=$("#ac_new2").value;
@@ -2347,7 +2475,7 @@ function dashTop(){
   const ck=(c,i,t,sub,v,d,go)=>`<button class="ck ${c}" data-dgo="${go}"><span class="ico">${ic(i)}</span><span><span class="t">${t}<small>${sub}</small></span><span class="v">${v}${d?`<small>${d}</small>`:""}</span></span></button>`;
   const apps=[["list","clip","Site audit","#e0ebff","#1e5fe0"],["tasks","tasks","Task updates","#fde7e7","#d32626"],["tb","tbm","Toolbox meeting","#e3f6ea","#178a45"],
     ["pa","factory","Production audit","#fff1dc","#d9770a"],["mv","week","Movement","#ece6ff","#6a3bd6"],["plan","target","HSSE Plan","#e0f4f8","#0e7f99"],
-    ["findings","search","Findings","#fde7f3","#be2a7c"],["calendar","cal","Calendar","#eef1f4","#4b5a68"],["account","user","Account","#e8eaff","#00008B"]];
+    ["findings","search","Findings","#fde7f3","#be2a7c"],["nm","alert","Near miss","#ffe4e6","#e11d48"],["account","user","Account","#e8eaff","#00008B"]];
   return `
    <section class="only-phone"><div class="welcome">${heroSvg()}<span class="av">${esc(initials(n))}</span><span><small>${greet},</small><b>${esc(n||"HSSE Team")}</b><small>HSSE · Safety Department</small></span></div>
      <button class="zero" data-dgo="plan">${ic("shield")}<span><b>Zero Accident</b>Our Commitment</span>${ic("chev")}</button>
@@ -2382,6 +2510,8 @@ function recItems(){
   for(const t of tasks.values())it.push({k:"task",id:t.id,at:t.updatedAt||t.createdAt,day:t.due||"",title:`Task – ${t.title||""}`,by:t.assignee,ic:"tasks",col:"#22a45a",
     pill:t.status==="C"?["Complete","sp-ok"]:isOverdue(t)?["Overdue","sp-bad"]:t.status==="O"?["On going","sp-run"]:["Pending","sp-wait"]});
   for(const t of tbs.values())it.push({k:"tb",id:t.id,at:t.updatedAt||t.createdAt||t.date,day:t.date||"",title:`Toolbox meeting – ${t.location||""}`,by:t.briefBy,ic:"tbm",col:"#f08c0c",pill:["Recorded","sp-ok"]});
+  for(const r of nms.values())it.push({k:"nm",id:r.id,at:r.updatedAt||r.createdAt,day:r.date||"",title:`${NM_CAT[r.category]?.l||"Report"} – ${r.location||""}`,by:r.reporter,ic:"alert",col:NM_CAT[r.category]?.col||"#dc2626",
+    pill:r.category==="GF"?["Good finding","sp-ok"]:r.category==="PA"?["Potential accident","sp-bad"]:["Near miss","sp-wait"]});
   for(const r of pas.values())it.push({k:"pa",id:r.id,at:r.closedAt||r.updatedAt||r.createdAt,day:r.date||"",title:`Production audit – ${r.area||""}`,by:r.auditBy||r.createdByName,ic:"factory",col:"#7c4ddf",
     pill:r.status==="closed"?["Submitted","sp-ok"]:["In progress","sp-run"]});
   return it;
@@ -2392,9 +2522,10 @@ function openRec(k,id){
   if(k==="audit"){const a=audits.get(id);if(!a)return;go(a.status==="closed"||!myDraft(a)?"report":"form",id)}
   else if(k==="task"){curTask=structuredClone(tasks.get(id));go("task")}
   else if(k==="tb"){curTb=structuredClone(tbs.get(id));go("tbview")}
+  else if(k==="nm"){curNm=structuredClone(nms.get(id));go("nmview")}
   else if(k==="pa"){curPa=structuredClone(pas.get(id));go(curPa.status==="closed"||!myDraft(curPa)?"paview":"paedit")}
 }
-const CALC={audit:"#1e6ff2",tb:"#f08c0c",pa:"#7c4ddf",task:"#22a45a"};
+const CALC={audit:"#1e6ff2",tb:"#f08c0c",pa:"#7c4ddf",task:"#22a45a",nm:"#e11d48"};
 function calHTML(){
   const [y,m]=calM.split("-").map(Number);const first=new Date(y,m-1,1);const start=new Date(y,m-1,1-((first.getDay()+6)%7));const today=localDT(new Date()).slice(0,10);
   const ev={};for(const x of recItems()){if(!x.day)continue;if(x.k==="task"&&x.pill[0]==="Complete")continue;(ev[x.day]=ev[x.day]||new Set()).add(x.k)}
@@ -2404,7 +2535,7 @@ function calHTML(){
   const dayList=calSel?recItems().filter(x=>x.day===calSel):[];
   return `<div class="dc-h"><h3>${ic("cal")}Safety calendar</h3><span class="cal-nav"><button data-calm="-1" aria-label="Previous month">${ic("chevl")}</button>${first.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}<button data-calm="1" aria-label="Next month">${ic("chev")}</button></span></div>
    <div class="cal-wrap"><div class="cal">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<div class="dh">${d}</div>`).join("")}${cells}</div>
-   <div class="cal-leg"><span><i style="background:${CALC.audit}"></i>Site audit</span><span><i style="background:${CALC.tb}"></i>Toolbox meeting</span><span><i style="background:${CALC.pa}"></i>Production audit</span><span><i style="background:${CALC.task}"></i>Task due</span></div></div>
+   <div class="cal-leg"><span><i style="background:${CALC.audit}"></i>Site audit</span><span><i style="background:${CALC.tb}"></i>Toolbox meeting</span><span><i style="background:${CALC.pa}"></i>Production audit</span><span><i style="background:${CALC.task}"></i>Task due</span><span><i style="background:${CALC.nm}"></i>Near miss report</span></div></div>
    ${calSel?`<div class="cal-day"><div class="lbl">${fmtD(calSel)}</div>${dayList.length?dayList.map(x=>actRow(x,true)).join(""):`<div class="muted" style="padding:6px 0">Nothing on this day.</div>`}</div>`:""}`;
 }
 function wireCal(){const c=$("#calCard");if(!c)return;
@@ -2523,6 +2654,7 @@ function renderDash(){
 }
 /* ============ BOOT ============ */
 $("#btnNew").onclick=()=>{if(TABOF[view]==="tb"){curTb=newTb();go("tbedit");return}
+  if(TABOF[view]==="nm"){curNm=newNm();go("nmedit");return}
   if(TABOF[view]==="pa"){curPa=newPa();go("paedit");return}
   if(view==="tasks"||view==="task"){curTask=newTask();go("task");return}
   if(view==="form"&&dirty)saveNow();current=newAudit();audits.set(current.id,current);go("form");queueSave()};
@@ -2536,6 +2668,6 @@ $("#btnDrive").onclick=()=>go("drive");
 window.addEventListener("beforeunload",()=>{if(dirty)saveNow()});
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>go(b.dataset.tab));
 $("#hdrLogo").src=LOGO;$("#sideLogo").src=LOGO;
-if(location.hash==="#tasks")go("tasks");else if(location.hash==="#tb")go("tb");else if(location.hash==="#audits")go("list");else if(location.hash==="#pa")go("pa");else if(location.hash==="#mv")go("mv");else if(location.hash==="#plan")go("plan");else go("dash");
+if(location.hash==="#tasks")go("tasks");else if(location.hash==="#tb")go("tb");else if(location.hash==="#audits")go("list");else if(location.hash==="#pa")go("pa");else if(location.hash==="#mv")go("mv");else if(location.hash==="#plan")go("plan");else if(location.hash==="#nm")go("nm");else go("dash");
 initCaps();
 </script>
