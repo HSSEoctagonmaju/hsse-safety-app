@@ -479,6 +479,17 @@ body:has(.tabs[hidden]) .hb,body:has(.tabs[hidden]) .me,body:has(.tabs[hidden]) 
 .ck .v small{font-family:var(--f-body);font-size:12px;font-weight:600;opacity:.95}
 .ck.c1{background:linear-gradient(135deg,#2477f5,#0b3fc9)}.ck.c2{background:linear-gradient(135deg,#25a75c,#13803f)}.ck.c3{background:linear-gradient(135deg,#f7a614,#e8780b)}.ck.c4{background:linear-gradient(135deg,#9061f4,#6a3bd6)}
 @media(max-width:1180px){.ckpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ck.c5{background:linear-gradient(135deg,#f43f5e,#be123c)}
+@media(min-width:1181px){.ckpis{grid-template-columns:repeat(5,minmax(0,1fr))}.ckpis .ck{padding:14px 12px;gap:10px}.ckpis .ck .ico{width:44px;height:44px}.ckpis .ck .v{font-size:30px}}
+@media(max-width:1180px){.ckpis .ck.c5{grid-column:1/-1}}
+.nmsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 10px}
+.nmsum button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 6px;cursor:pointer;text-align:center}
+.nmsum b{display:block;font-family:var(--f-display);font-size:30px;line-height:1.05}.nmsum small{font-size:12px;color:var(--ink-2);font-weight:600}
+.nmwait{display:flex;flex-direction:column;gap:6px}
+.nmwait button{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 10px;cursor:pointer;width:100%}
+.nmwait button:hover{border-color:var(--brand-fg)}.nmwait .d{margin-left:auto;font-size:12px;font-weight:700;white-space:nowrap}
+@media(max-width:560px){.nmwait button{display:grid;grid-template-columns:auto 1fr auto;row-gap:4px}.nmwait .nmpill{grid-column:1;justify-self:start}.nmwait .d{grid-column:3;grid-row:1}.nmwait .t{grid-column:1/-1;grid-row:2}.nmwait .t b{white-space:normal}}
+.nmwait .t{min-width:0}.nmwait .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nmwait .t small{color:var(--ink-2)}
 .drow{display:grid;gap:16px;grid-template-columns:minmax(0,1.6fr) minmax(0,1.1fr) minmax(0,.8fr)}
 .drow.two{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
 @media(max-width:1180px){.drow{grid-template-columns:1fr 1fr}.drow .span2{grid-column:1/-1}}
@@ -2562,6 +2573,9 @@ function dashTop(){
   const sM=avgPct(aM,score),sP=avgPct(aP,score),sAll=avgPct(A.filter(a=>monthsBack(12).some(m=>inM(a.conductedOn,m))),score);
   const bM=B.filter(t=>inM(t.date,ym)).length,bP=B.filter(t=>inM(t.date,pm)).length;
   const pM=P.filter(r=>inM(r.date,ym)).length,pP=P.filter(r=>inM(r.date,pm)).length;
+  const N=[...nms.values()];const nM=N.filter(r=>inM(r.date,ym)),nP=N.filter(r=>inM(r.date,pm)).length;
+  const yr=ym.slice(0,4),nY=N.filter(r=>inM(r.date,yr));const nWait=N.filter(r=>nmNeedsReply(r)&&!r.rect).sort((a,b)=>((a.date||"")+(a.time||"")).localeCompare((b.date||"")+(b.time||"")));
+  const days=r=>{const d=Math.floor((Date.now()-new Date((r.date||localDT(new Date()).slice(0,10))+"T"+(r.time||"00:00")).getTime())/864e5);return d<=0?"Today":d===1?"1 day":d+" days"};
   const dl=(c,p,pct)=>{if(c==null||p==null)return "";const d=pct?Math.round(c-p):c-p;return d>0?`▲ ${d}${pct?" pts":""}`:d<0?`▼ ${-d}${pct?" pts":""}`:"— same"};
   const F=allFindings();const fo=F.filter(x=>x.st!=="closed").length;
   const T=[...tasks.values()];const open=T.filter(t=>t.status!=="C");const over=open.filter(isOverdue);
@@ -2583,6 +2597,7 @@ function dashTop(){
      ${ck("c2","check","Audit score","Average this month",sM==null?"–":Math.round(sM)+"%",dl(sM,sP,true),"list")}
      ${ck("c3","tbm","Toolbox meetings","This month",bM,dl(bM,bP),"tb")}
      ${ck("c4","factory","Production audits","This month",pM,dl(pM,pP),"pa")}
+     ${ck("c5","alert","Near miss reports","This month",nM.length,nWait.length?`${nWait.length} waiting for reply`:dl(nM.length,nP),nWait.length?"nm:open":"nm")}
    </div>
    <div class="drow">
      <section class="dc span2"><div class="dc-h"><h3>${ic("trend")}HSSE performance trend</h3><select id="trendN" aria-label="Months"><option value="12" ${trendN===12?"selected":""}>12 months</option><option value="6" ${trendN===6?"selected":""}>6 months</option></select></div><div id="c_trend" data-title="HSSE performance trend"></div></section>
@@ -2591,6 +2606,16 @@ function dashTop(){
        <div class="big">${open.length}</div><div>Open</div>
        <div class="ts"><span><b>${open.filter(t=>t.status==="O").length}</b>On going</span><span><b>${open.filter(t=>t.status==="P").length}</b>Pending</span><span><b>${T.filter(t=>t.status==="C").length}</b>Complete</span></div>
        ${over.length?`<button class="note bad" style="border:0;width:100%;cursor:pointer" data-dgo="tasks:over">${ic("alert")}${over.length} task${over.length>1?"s":""} overdue</button>`:`<div class="note ok">${ic("check")}No overdue tasks</div>`}</section>
+   </div>
+   <div class="drow two">
+     <section class="dc" id="nmCard"><div class="dc-h"><h3>${ic("alert")}Near miss &amp; potential accident</h3><button class="lnk" data-dgo="nm:all">See all${ic("chev")}</button></div>
+       <div class="muted" style="font-size:13px">This month</div>
+       <div class="nmsum">${Object.entries(NM_CAT).map(([k,c])=>`<button data-dgo="nm:${k}"><b style="color:${c.col}">${nM.filter(r=>r.category===k).length}</b><small>${c.l}</small></button>`).join("")}</div>
+       <div class="muted" style="font-size:13px;margin-bottom:10px">This year: ${Object.entries(NM_CAT).map(([k,c])=>`${nY.filter(r=>r.category===k).length} ${c.l.toLowerCase()}`).join(" · ")}</div>
+       ${nWait.length?`<button class="note bad" style="border:0;width:100%;cursor:pointer" data-dgo="nm:open">${ic("alert")}${nWait.length} report${nWait.length>1?"s":""} waiting for reply</button>`:`<div class="note ok">${ic("check")}${N.some(nmNeedsReply)?"All reports have been replied":"No reports waiting for reply"}</div>`}</section>
+     <section class="dc"><div class="dc-h"><h3>${ic("clock")}Waiting for reply</h3><button class="lnk" data-dgo="nm:open">See all${ic("chev")}</button></div>
+       ${nWait.length?`<div class="nmwait">${nWait.slice(0,5).map(r=>`<button data-nmw="${r.id}"><span class="nmpill ${r.category}">${NM_CAT[r.category].l}</span><span class="t"><b>${esc(r.location||"–")}</b><small>${esc(nmSubTxt(r)||"")}${r.reporter?` · by ${esc(r.reporter)}`:""}</small></span><span class="d" style="color:${days(r).match(/^\d+/)&&parseInt(days(r))>=3?"#b91c1c":"#92400e"}">${days(r)}</span></button>`).join("")}</div>`
+        :`<div class="viz-empty">${N.length?"Every near miss and potential accident report has a reply.":"No near miss reports yet."}</div>`}</section>
    </div>
    <div class="drow two">
      <section class="dc"><div class="dc-h"><h3>${ic("clock")}Recent activity</h3><button class="lnk" data-dgo="list">See all${ic("chev")}</button></div><div id="actList">${activityHTML(6)}</div></section>
@@ -2668,11 +2693,13 @@ function dashTopWire(){
   if($("#trendN"))$("#trendN").onchange=e=>{trendN=+e.target.value;dashTopWire()};
   document.querySelectorAll("[data-dgo]").forEach(b=>b.onclick=()=>{const g=b.dataset.dgo;
     if(g.startsWith("tasks:")){taskFilter={st:g.slice(6),who:"",pr:"",q:""};go("tasks")}
+    else if(g==="nm"||g.startsWith("nm:")){nmFilter={q:"",cat:g.slice(3)||"all"};go("nm")}
     else if(g==="list"||g==="findings"){listFilter={q:"",st:g==="findings"?"closed":"all"};go("list")}
     else if(g==="calendar"){const el=$("#calCard");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
     else if(g==="account"){$("#meBtn").click()}
     else go(g)});
   document.querySelectorAll("#actList [data-rk]").forEach(b=>b.onclick=()=>openRec(b.dataset.rk,b.dataset.rid));
+  document.querySelectorAll("[data-nmw]").forEach(b=>b.onclick=()=>openRec("nm",b.dataset.nmw));
   wireCal();
 }
 function renderDash(){
@@ -2683,6 +2710,7 @@ function renderDash(){
   const T=[...tasks.values()].filter(t=>(inR(t.due)||(t.status!=="C"&&dashF.range!=="custom"&&t.due&&t.due<from))&&(!who||whoOf(t).includes(who)));
   const B=[...tbs.values()].filter(t=>inR(t.date)&&(!who||t.briefBy===who||t.createdBy===who));
   const P=[...pas.values()].filter(r=>r.status==="closed"&&inR(r.date)&&(!who||r.auditBy===who));
+  const N=[...nms.values()].filter(r=>inR(r.date)&&(!who||r.reporter===who||r.createdByName===who||r.rect?.by===who));
   const scores=A.map(a=>score(a)).filter(s=>s.pct!=null);
   const avg=scores.length?scores.reduce((s,x)=>s+x.pct,0)/scores.length:null;
   const ncTotal=A.reduce((s,a)=>s+score(a).n,0);
@@ -2693,7 +2721,7 @@ function renderDash(){
   const people=[...new Set([...AUDITORS,...[...pas.values()].map(r=>r.auditBy),...[...audits.values()].map(a=>a.auditBy),...[...tasks.values()].flatMap(whoOf)].filter(Boolean))];
   const kpi=(k,label,val,sub,go,cls="")=>`<button class="kpi ${cls}" data-go="${go}" aria-label="${esc(label)}: ${esc(String(val))}"><span class="kpi-l">${label}</span><span class="kpi-ring"><b>${val}</b></span><span class="kpi-s">${sub}</span></button>`;
   $("#app").innerHTML=`<div class="dash2">${dashTop()}
-   <div class="dash-more"><h2>Detailed analysis</h2><div class="muted">Site audits, task updates, toolbox meetings and production audits · ${esc(rangeTxt)}${who?` · ${esc(who)}`:""}</div></div>
+   <div class="dash-more"><h2>Detailed analysis</h2><div class="muted">Site audits, task updates, toolbox meetings, production audits and near miss reports · ${esc(rangeTxt)}${who?` · ${esc(who)}`:""}</div></div>
    <div class="toolbar dash-filters">
      <select id="df_range" aria-label="Date range">${[["30","Last 30 days"],["90","Last 3 months"],["365","Last 12 months"],["year","This year"],["all","All time"],["custom","Custom dates…"]].map(([v,l])=>`<option value="${v}" ${dashF.range===v?"selected":""}>${l}</option>`).join("")}</select>
      <span id="df_custom" ${dashF.range==="custom"?"":"hidden"} class="df-custom"><input type="date" id="df_from" value="${esc(dashF.from)}" aria-label="From"><span>to</span><input type="date" id="df_to" value="${esc(dashF.to)}" aria-label="To"></span>
@@ -2701,22 +2729,31 @@ function renderDash(){
      <button class="btn" id="df_reset">Reset filters</button>
    </div>
    <div class="dash-grid">
-     <section class="card viz wide"><div class="viz-h"><div><h3>Activity by month</h3><p>Submitted site audits, toolbox meetings, tasks due and production audits each month</p></div><button class="small-btn" data-tbl>Table</button></div><div id="c_month" data-title="Activity by month"></div></section>
+     <section class="card viz wide"><div class="viz-h"><div><h3>Activity by month</h3><p>Submitted site audits, toolbox meetings, tasks due, production audits and near miss reports each month</p></div><button class="small-btn" data-tbl>Table</button></div><div id="c_month" data-title="Activity by month"></div></section>
      <section class="card viz"><div class="viz-h"><div><h3>Not comply findings by section</h3><p>Tap a bar to see the audits</p></div><button class="small-btn" data-tbl>Table</button></div><div id="c_nc" data-title="Not comply findings by section"></div></section>
      <section class="card viz"><div class="viz-h"><div><h3>Average audit score by client</h3><p>Comply ÷ (comply + not comply)</p></div><button class="small-btn" data-tbl>Table</button></div><div id="c_client" data-title="Average audit score by client"></div></section>
      <section class="card viz"><div class="viz-h"><div><h3>Tasks by priority</h3><p>Tap a segment to open those tasks</p></div><button class="small-btn" data-tbl>Table</button></div><div id="c_prio" data-title="Tasks by priority"></div></section>
      <section class="card viz"><div class="viz-h"><div><h3>Task leaderboard</h3><p>Tasks per person · tap to open their tasks</p></div><button class="small-btn" data-tbl>Table</button></div><div id="c_lead" data-title="Task leaderboard"></div></section>
+     <section class="card viz wide"><div class="viz-h"><div><h3>Near miss &amp; potential accident by month</h3><p>Reports by category each month</p></div><button class="small-btn" data-tbl>Table</button></div><div id="c_nm_m" data-title="Near miss and potential accident by month"></div></section>
+     <section class="card viz"><div class="viz-h"><div><h3>Top near miss &amp; potential accident types</h3><p>Tap a bar to see those reports</p></div><button class="small-btn" data-tbl>Table</button></div><div id="c_nm_t" data-title="Top near miss and potential accident types"></div></section>
+     <section class="card viz"><div class="viz-h"><div><h3>Reply status</h3><p>Near miss and potential accident reports</p></div></div><div id="c_nm_s"></div></section>
      <section class="card viz wide"><div class="viz-h"><div><h3>Production safety league</h3><p>Average production audit score by area · tap an area to see its audits</p></div><button class="small-btn" data-tbl>Table</button></div><div id="c_league_d" data-title="Production safety league"></div></section>
    </div></div>`;
   renderNewsCard();loadNews(false);dashTopWire();
   // months in range (max 12, ending at the latest month in range or now)
-  const allDates=[...P.map(r=>r.date),...A.map(a=>a.conductedOn),...B.map(t=>t.date),...T.map(t=>t.due)].filter(Boolean).map(d=>d.slice(0,7)).sort();
+  const allDates=[...N.map(r=>r.date),...P.map(r=>r.date),...A.map(a=>a.conductedOn),...B.map(t=>t.date),...T.map(t=>t.due)].filter(Boolean).map(d=>d.slice(0,7)).sort();
   let endM=localDT(new Date()).slice(0,7);if(dashF.range==="custom"&&dashF.to)endM=dashF.to.slice(0,7);
   let startM=from==="0000"?(allDates[0]||endM):from.slice(0,7);
   const months=[];{let [y,m]=startM.split("-").map(Number);const [ey,em]=endM.split("-").map(Number);while((y<ey||(y===ey&&m<=em))&&months.length<60){months.push(`${y}-${String(m).padStart(2,"0")}`);m++;if(m>12){m=1;y++}}}
   const ms=months.slice(-12);const mLabel=m=>new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleDateString("en-GB",{month:"short",year:"2-digit"});
   const cnt=(arr,key)=>ms.map(m=>arr.filter(x=>(x[key]||"").startsWith(m)).length);
-  barChart($("#c_month"),{cats:ms.map(mLabel),series:[{name:"Site audits",color:SERIES.s1,values:cnt(A,"conductedOn")},{name:"Toolbox meetings",color:SERIES.s2,values:cnt(B,"date")},{name:"Tasks due",color:SERIES.s3,values:cnt(T,"due")},{name:"Production audits",color:"var(--s4)",values:cnt(P,"date")}]});
+  barChart($("#c_month"),{cats:ms.map(mLabel),series:[{name:"Site audits",color:SERIES.s1,values:cnt(A,"conductedOn")},{name:"Toolbox meetings",color:SERIES.s2,values:cnt(B,"date")},{name:"Tasks due",color:SERIES.s3,values:cnt(T,"due")},{name:"Production audits",color:"var(--s4)",values:cnt(P,"date")},{name:"Near miss reports",color:CALC.nm,values:cnt(N,"date")}]});
+  barChart($("#c_nm_m"),{cats:ms.map(mLabel),series:Object.entries(NM_CAT).map(([k,c])=>({name:c.l,color:c.col,values:cnt(N.filter(r=>r.category===k),"date")})),empty:"No near miss reports in this period"});
+  const ty=[...new Set(N.filter(r=>r.sub).map(nmSubTxt))].map(t=>({t,n:N.filter(r=>nmSubTxt(r)===t).length})).sort((a,b)=>b.n-a.n).slice(0,8);
+  barChart($("#c_nm_t"),{cats:ty.map(x=>x.t.replace(/^Unsafe (act|condition) – /,(m,w)=>w==="act"?"Act: ":"Condition: ")),series:[{name:"Reports",color:CALC.nm,values:ty.map(x=>x.n)}],horizontal:true,empty:"No near miss or potential accident reports in this period",
+    onPick:i=>{nmFilter={q:ty[i].t,cat:"all"};go("nm")}});
+  {const R=N.filter(nmNeedsReply);const done=R.filter(r=>r.rect);const avgD=done.length?done.reduce((t,r)=>t+Math.max(0,(new Date(r.rect.at)-new Date((r.date||"")+"T"+(r.time||"00:00")))/864e5),0)/done.length:null;
+   $("#c_nm_s").innerHTML=R.length?donutHTML([{l:"Rectified",v:done.length,c:"#22a45a"},{l:"Waiting for reply",v:R.length-done.length,c:"#f59e0b"}],Math.round(done.length/R.length*100)+"%","Rectified")+(avgD!=null?`<div class="muted" style="text-align:center;margin-top:6px;font-size:13px">Average time to reply: <b>${avgD<1?"under 1 day":Math.round(avgD)+" day"+(Math.round(avgD)===1?"":"s")}</b></div>`:""):`<div class="viz-empty">No near miss or potential accident reports in this period</div>`}
   const lg=[...new Set(P.map(r=>r.area).filter(Boolean))].map(a=>{const s=P.filter(r=>r.area===a).map(paScore).filter(x=>x.pct!=null);return {a,v:s.length?Math.round(s.reduce((t,x)=>t+x.pct,0)/s.length):0,n:s.length}}).filter(x=>x.n).sort((x,y)=>y.v-x.v).slice(0,10);
   barChart($("#c_league_d"),{cats:lg.map(x=>`${x.a} (${x.n})`),series:[{name:"Average score",color:SERIES.s1,values:lg.map(x=>x.v)}],horizontal:true,fmt:v=>Math.round(v)+"%",empty:"No submitted production audits in this period",
     onPick:i=>{paFilter={q:lg[i].a,st:"closed"};go("pa")}});
