@@ -14,7 +14,7 @@ const mail=async()=>JSON.parse(await (await fetch(GAS+'mail')).text());
  ok('No menu, bottom bar or other features visible',!(await V.p.isVisible('.bnav'))&&!(await V.p.isVisible('#btnNew'))&&!(await V.p.isVisible('#hbMenu')));
  ok('Name is empty for a visitor',(await V.p.inputValue('#nm_by'))==='');
  await V.p.click('#nm_save');ok('Required fields still checked',(await V.p.textContent('#modal')).includes('Name who submit'));await V.p.click('#mOk');
- await V.p.click('[data-setcat="PA"]');await V.p.fill('#nm_by','Ali (contractor)');await V.p.fill('#nm_loc','Site B – scaffold');await V.p.fill('#nm_c','Scaffold missing toe board');
+ await V.p.click('[data-setcat="PA"]');await V.p.click('#nm_subwrap [data-sub] >> nth=0');await V.p.fill('#nm_by','Ali (contractor)');await V.p.fill('#nm_loc','Site B – scaffold');await V.p.fill('#nm_c','Scaffold missing toe board');
  const [fc]=await Promise.all([V.p.waitForEvent('filechooser'),V.p.click('#nm_add')]);await fc.setFiles(QA+'/big1.jpg');await V.p.waitForTimeout(2000);
  await V.p.evaluate(()=>scrollTo(0,0));await V.p.screenshot({path:SP+'/pub-form.png'});
  const m0=(await mail()).length;await V.p.click('#nm_save');await V.p.waitForSelector('.nmthanks',{timeout:60000});
@@ -27,8 +27,8 @@ const mail=async()=>JSON.parse(await (await fetch(GAS+'mail')).text());
  ok('Saved to sheet tab and Drive folder',!!tab&&JSON.stringify(tab.rows).includes('Scaffold missing')&&JSON.stringify(tab.rows).includes('(public link)')&&JSON.stringify(st.tree).includes('HSSE-Potential-accident-'));
  await V.p.click('#nmAgain');ok('Submit another report gives a fresh form',(await V.p.inputValue('#nm_loc'))===''&&await V.p.isVisible('#nm_save'));
  // abuse: resend the same id, and no-token edit/delete
- const sameId=await fetch(GAS,{method:'POST',body:JSON.stringify({type:'nearmiss',public:true,id:'abc123xyz',record:{id:'abc123xyz',category:'NM'},row:[]})}).then(r=>r.json());
- const again=await fetch(GAS,{method:'POST',body:JSON.stringify({type:'nearmiss',public:true,id:'abc123xyz',record:{id:'abc123xyz',category:'NM'},row:[]})}).then(r=>r.json());
+ const sameId=await fetch(GAS,{method:'POST',body:JSON.stringify({type:'nearmiss',public:true,id:'abc123xyz',record:{id:'abc123xyz',category:'NM',sub:'Falling object',reporter:'Z',date:'2026-12-24',time:'10:00',location:'Gate',comment:'x',photos:[{k:'p',i:0}]},photos:[{name:'a.jpg',type:'image/jpeg',data:fs.readFileSync(QA+'/big1.jpg').toString('base64')}],row:[]})}).then(r=>r.json());
+ const again=await fetch(GAS,{method:'POST',body:JSON.stringify({type:'nearmiss',public:true,id:'abc123xyz',record:{id:'abc123xyz',category:'NM',sub:'Falling object',reporter:'Z',date:'2026-12-24',time:'10:00',location:'Gate',comment:'x',photos:[{k:'p',i:0}]},photos:[{name:'a.jpg',type:'image/jpeg',data:fs.readFileSync(QA+'/big1.jpg').toString('base64')}],row:[]})}).then(r=>r.json());
  ok('Public link cannot overwrite an existing report',sameId.ok&&!again.ok,JSON.stringify(again));
  const del=await fetch(GAS,{method:'POST',body:JSON.stringify({type:'nearmiss',id:'abc123xyz',deleted:true})}).then(r=>r.json());
  const other=await fetch(GAS,{method:'POST',body:JSON.stringify({type:'task',public:true,id:'t1234567',record:{id:'t1234567'}})}).then(r=>r.json());
@@ -40,7 +40,7 @@ const mail=async()=>JSON.parse(await (await fetch(GAS+'mail')).text());
  ok('Public report shows in the team app',(await S.p.textContent('.list')).includes('Site B'));
  ok('List page shows the public link',(await S.p.inputValue('#nmLink')).endsWith('/#nearmiss-report'));
  const m2=(await mail()).length;
- await S.p.click('#btnNew');await S.p.click('[data-setcat="NM"]');await S.p.fill('#nm_loc','Office car park');await S.p.fill('#nm_c','Car reversed close to pedestrian');
+ await S.p.click('#btnNew');await S.p.click('[data-setcat="NM"]');await S.p.click('#nm_subwrap [data-sub] >> nth=0');await S.p.fill('#nm_loc','Office car park');await S.p.fill('#nm_c','Car reversed close to pedestrian');
  const [fc2]=await Promise.all([S.p.waitForEvent('filechooser'),S.p.click('#nm_add')]);await fc2.setFiles(QA+'/big2.jpg');await S.p.waitForTimeout(1500);await S.p.click('#nm_save');await S.p.waitForTimeout(1500);
  for(let i=0;i<60;i++){if(!(await S.p.evaluate(async()=>(await driveQueue()).length)))break;await S.p.waitForTimeout(400)}
  ms=(await mail()).slice(m2);const m3=ms.find(x=>/Office car park/.test(x.subject));

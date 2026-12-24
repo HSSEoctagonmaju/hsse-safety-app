@@ -76,13 +76,14 @@ function doPost(e) {
     let who = checkToken_(ss, p.token);
     if (pub) {
       const r = p.record;
-      if (!r || !/^[\w-]{6,40}$/.test(String(p.id)) || r.id !== p.id || ['NM', 'PA', 'GF'].indexOf(r.category) < 0) return out_({ ok: false, error: 'The report is not complete' });
+      if (!r || !/^[\w-]{6,40}$/.test(String(p.id)) || r.id !== p.id || ['NM', 'PA', 'GF'].indexOf(r.category) < 0 ||
+          ['reporter', 'date', 'time', 'location', 'comment'].some(function (k) { return typeof r[k] !== 'string' || !r[k].trim(); }) || !(p.photos || []).length) return out_({ ok: false, error: 'The report is not complete' });
       if ((p.photos || []).length > 10 || e.postData.contents.length > 30e6) return out_({ ok: false, error: 'Too many or too large photos – send at most 10 photos' });
       const cache = CacheService.getScriptCache(); const n = Number(cache.get('pubnm') || 0);
       if (n >= 60) return out_({ ok: false, error: 'Too many reports in the last hour – please try again later' });
       cache.put('pubnm', String(n + 1), 3600);
       if (dataRowExists_(ss, 'nearmiss', p.id)) return out_({ ok: false, error: 'This report was already sent' });
-      delete p.deleted; delete p.draft;
+      delete p.deleted; delete p.draft; delete r.rect; // a public report never carries a reply
       if (!who) who = { email: '', name: String(r.reporter || 'Public').slice(0, 80) + ' (public link)' };
     }
     if (!who) return out_({ ok: false, error: 'signed out' });
@@ -108,6 +109,13 @@ function doPost(e) {
     if (!TYPES[p.type] || !p.id) return out_({ ok: false, error: 'bad request' });
 
     lock.waitLock(60000); locked = true;
+    if (p.type === 'nearmiss' && !pub && NEARMISS_NOTIFY.indexOf(who.email) < 0) {
+      // only the HSSE team may reply to (rectify) a near miss / potential accident report
+      const old = dataRecords_(ss, 'nearmiss').filter(function (x) { return x.id === p.id; })[0] || {};
+      const sig = function (x) { return x ? JSON.stringify([x.comment || '', x.by || '', x.at || '', (x.photos || []).length]) : ''; };
+      if (sig(old.rect) !== sig(p.record && p.record.rect) || (p.deleted && old.rect))
+        return out_({ ok: false, error: 'Only the HSSE managers (Shaiful, Masitah, Ridzuan) can reply to near miss reports' });
+    }
     if (p.draft) {
       // an audit still in progress: share it with the team (Data tab only) – no PDF, Drive folder or sheet row until it is submitted
       if (p.record) saveData_(ss, p.type, p.id, false, linkPhotos_(p.record, []), '', '');
@@ -559,13 +567,13 @@ function notifyNearMiss_(ss, r, who, pdfUrl, folderUrl, pdf) {
     '<div style="background:#00008B;color:#fff;padding:14px 18px;border-bottom:4px solid #f2b300"><b style="font-size:18px">New ' + C[0].toLowerCase() + ' report</b></div>' +
     '<p><span style="background:' + C[1] + ';color:#fff;padding:3px 10px;border-radius:12px;font-weight:bold;font-size:13px">' + C[0] + '</span></p>' +
     '<table style="font-size:14px;border-collapse:collapse">' + row('Submitted by', '<b>' + esc(r.reporter) + '</b>' + (who.email ? '' : ' (public link)')) +
-    row('Date / time', esc(when)) + row('Location', esc(r.location)) + row('Comment', esc(r.comment).replace(/\n/g, '<br>')) + row('Photos', (r.photos || []).length) + '</table>' +
+    row('Date / time', esc(when)) + (r.sub ? row(r.category === 'PA' ? 'Potential accident type' : 'Near miss type', esc(r.sub === 'Other' && r.subOther ? 'Other – ' + r.subOther : r.sub)) : '') + row('Location', esc(r.location)) + row('Comment', esc(r.comment).replace(/\n/g, '<br>')) + row('Photos', (r.photos || []).length) + '</table>' +
     '<p>' + (pdfUrl ? '<a href="' + pdfUrl + '" style="background:#00008B;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;display:inline-block">Open PDF report</a> ' : '') +
     (folderUrl ? '<a href="' + folderUrl + '" style="padding:10px 6px;color:#00008B">Photos folder</a>' : '') + '</p>' +
     '<p><a href="' + APP_URL + '#nm" style="color:#00008B">Open Near miss reports in the app</a></p>' +
     '<p style="font-size:12px;color:#7a8896">Automated email from the HSSE Safety app.</p></div>';
   const mail = { to: to.join(','), subject: C[0] + ': ' + (r.location || '') + ' (' + when + ') – by ' + (r.reporter || ''), htmlBody: html, name: 'HSSE Safety',
-    body: C[0] + ' report\nSubmitted by: ' + r.reporter + '\nDate / time: ' + when + '\nLocation: ' + r.location + '\nComment: ' + r.comment + (pdfUrl ? '\nPDF: ' + pdfUrl : '') + '\n\nOpen the app: ' + APP_URL + '#nm' };
+    body: C[0] + ' report\nSubmitted by: ' + r.reporter + '\nDate / time: ' + when + (r.sub ? '\nType: ' + (r.sub === 'Other' && r.subOther ? 'Other – ' + r.subOther : r.sub) : '') + '\nLocation: ' + r.location + '\nComment: ' + r.comment + (pdfUrl ? '\nPDF: ' + pdfUrl : '') + '\n\nOpen the app: ' + APP_URL + '#nm' };
   if (pdf && pdf.data) mail.attachments = [Utilities.newBlob(Utilities.base64Decode(pdf.data), 'application/pdf', clean_(pdf.name))];
   MailApp.sendEmail(mail);
   return to.length + ' team member' + (to.length === 1 ? '' : 's');

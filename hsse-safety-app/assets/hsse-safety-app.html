@@ -1635,6 +1635,15 @@ function exportTbCsv(){
 
 /* ============ NEAR MISS & POTENTIAL ACCIDENT ============ */
 const NM_CAT={NM:{l:"Near miss",d:"Something nearly caused injury or damage",col:"#ea7a0a",ic:"alert"},PA:{l:"Potential accident",d:"An unsafe act or condition that could cause an accident",col:"#dc2626",ic:"shield"},GF:{l:"Good finding",d:"A good safety practice worth sharing",col:"#16a34a",ic:"star"}};
+const NM_SUB={
+  NM:["Slip, trip or fall","Falling object","Struck by / against object","Caught in / between","Vehicle / mobile plant","Lifting operation","Working at height","Electrical","Fire / explosion","Chemical spill / exposure","Hand tool / power tool","Other"],
+  PA:["Unsafe act – no / wrong PPE","Unsafe act – unsafe working at height","Unsafe act – unsafe lifting / rigging","Unsafe act – unsafe driving / operating","Unsafe condition – poor housekeeping","Unsafe condition – unguarded machine / tool","Unsafe condition – electrical hazard","Unsafe condition – damaged scaffold / ladder","Unsafe condition – fire hazard","Unsafe condition – chemical not stored / labelled","Unsafe condition – blocked access / exit","Other"]};
+const NM_TYPE_L={NM:"Near miss type",PA:"Potential accident type"};
+const NM_RESPONDERS=["shaifulsyazwan@octagonmaju.com.my","hsse7@octagonmaju.com.my","hsse10@octagonmaju.com.my"]; // only these can reply / rectify (checked again by the server)
+function nmCanReply(){return !driveAvail()||NM_RESPONDERS.includes((session?.email||"").toLowerCase())}
+function nmNeedsReply(r){return r.category==="NM"||r.category==="PA"}
+function nmSubTxt(r){return r.sub==="Other"?(r.subOther?`Other – ${r.subOther}`:"Other"):(r.sub||"")}
+function nmStatus(r){return !nmNeedsReply(r)?null:r.rect?["Rectified","sp-ok"]:["Waiting for reply","sp-wait"]}
 let nms=new Map(), nmLoaded=false, curNm=null, nmFilter={q:"",cat:"all"};
 function subscribeNm(){
   db.collection("nearmiss").onSnapshot(snap=>{const m=new Map();snap.docs.forEach(d=>{if(d.exists){const v=d.data();m.set(v.id,v)}});nms=m;nmLoaded=true;
@@ -1642,7 +1651,7 @@ function subscribeNm(){
     ()=>{if(!nmLoaded){nmLoaded=true;if(view==="nm")renderNm()}});
 }
 async function saveNm(r){nms.set(r.id,r);if(mode==="shared")await db.collection("nearmiss").doc(r.id).set(r);else await IDB.set("hsse-nearmiss",[...nms.values()])}
-function newNm(){const n=new Date();const who=(typeof session!=="undefined"&&session?.name)||"";return {id:uid(),reporter:who,date:localDT(n).slice(0,10),time:localDT(n).slice(11,16),location:"",category:"",comment:"",photos:[],createdAt:n.toISOString(),updatedAt:n.toISOString(),createdBy:me||null,createdByName:who,_new:true}}
+function newNm(){const n=new Date();const who=(typeof session!=="undefined"&&session?.name)||"";return {id:uid(),reporter:who,date:localDT(n).slice(0,10),time:localDT(n).slice(11,16),location:"",category:"",sub:"",subOther:"",comment:"",photos:[],createdAt:n.toISOString(),updatedAt:n.toISOString(),createdBy:me||null,createdByName:who,_new:true}}
 const NM_PUBLIC_HASH="#nearmiss-report";
 const PUBLIC_NM=!window.claude&&location.hash===NM_PUBLIC_HASH;
 function nmPublicUrl(){return (driveAvail()?location.origin+location.pathname:"https://hsseoctagonmaju.github.io/hsse-safety-app/")+NM_PUBLIC_HASH}
@@ -1651,7 +1660,7 @@ async function submitPublicNm(r,btn){
   if(!driveUrl){infoBox("Not sent","This link is not connected to the HSSE server. Please tell the HSSE team.");return}
   if(!navigator.onLine){infoBox("No internet connection","Your report is still here. Tap <b>Submit</b> again when you have signal.");return}
   btn.disabled=true;btn.textContent="Sending…";
-  try{const rec=structuredClone(r);delete rec._new;rec.updatedAt=new Date().toISOString();rec.source="public link";nms.set(rec.id,rec);
+  try{const rec=structuredClone(r);delete rec._new;delete rec.rect;rec.updatedAt=new Date().toISOString();rec.source="public link";nms.set(rec.id,rec);
     const p=await buildDrivePayload("nearmiss",rec.id);p.public=true;if(sessionOk())p.token=session.token;
     await callServer(driveUrl,p);nms.delete(rec.id);
     $("#app").innerHTML=`<section class="card"><div class="card-b nmthanks">${ic("check")}<h1 style="margin:8px 0">Report sent – thank you</h1>
@@ -1663,13 +1672,14 @@ async function submitPublicNm(r,btn){
 function nmPill(c){return NM_CAT[c]?`<span class="nmpill ${c}">${NM_CAT[c].l}</span>`:""}
 function renderNm(){
   if(view!=="nm")return;
-  const arr=[...nms.values()].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  const arr=[...nms.values()].sort((a,b)=>((b.date||"")+(b.time||"")).localeCompare((a.date||"")+(a.time||"")));
   const ym=localDT(new Date()).slice(0,7),yr=ym.slice(0,4);const yArr=arr.filter(r=>(r.date||"").startsWith(yr));
-  const q=nmFilter.q.toLowerCase();const shown=arr.filter(r=>(nmFilter.cat==="all"||r.category===nmFilter.cat)&&(!q||[r.reporter,r.location,r.comment,r.date,NM_CAT[r.category]?.l].join(" ").toLowerCase().includes(q)));
+  const q=nmFilter.q.toLowerCase();const shown=arr.filter(r=>(nmFilter.cat==="all"||(nmFilter.cat==="open"?nmNeedsReply(r)&&!r.rect:r.category===nmFilter.cat))&&(!q||[r.reporter,r.location,r.comment,r.date,NM_CAT[r.category]?.l,nmSubTxt(r),r.rect?.comment].join(" ").toLowerCase().includes(q)));
   const fbtn=(k,l,n)=>`<button class="chipbtn" data-nmcat="${k}" aria-pressed="${nmFilter.cat===k}">${l} · ${n}</button>`;
   $("#app").innerHTML=`
    <div><h1>Near Miss &amp; Potential Accident</h1><div class="muted">Report a near miss, a potential accident or a good finding with a photo, so the team can act on it.</div></div>
    <div class="tiles">
+     <div class="tile"><div class="k">Waiting for reply</div><div class="v" style="color:#92400e">${arr.filter(r=>nmNeedsReply(r)&&!r.rect).length}</div></div>
      <div class="tile"><div class="k">This month</div><div class="v">${arr.filter(r=>(r.date||"").startsWith(ym)).length}</div></div>
      <div class="tile"><div class="k">Near miss · ${yr}</div><div class="v" style="color:#c2410c">${yArr.filter(r=>r.category==="NM").length}</div></div>
      <div class="tile"><div class="k">Potential accident · ${yr}</div><div class="v" style="color:#b91c1c">${yArr.filter(r=>r.category==="PA").length}</div></div>
@@ -1678,12 +1688,12 @@ function renderNm(){
    <section class="card"><div class="card-h"><h2>Public report link</h2><span class="sc">No sign-in needed</span></div><div class="card-b" style="padding-top:12px">
      <div class="muted" style="font-size:14px;margin-bottom:8px">Share this link (WhatsApp, poster, email). Anyone can open it and submit a report without signing in. Shaiful, Masitah and Ridzuan get an email for every report.</div>
      <div class="publink"><input id="nmLink" readonly value="${esc(nmPublicUrl())}" aria-label="Public report link"><button class="btn" id="nmCopy">Copy link</button>${navigator.share?`<button class="btn brand" id="nmShare">Share</button>`:""}</div></div></section>
-   <div class="chips">${fbtn("all","All",arr.length)}${Object.entries(NM_CAT).map(([k,c])=>fbtn(k,c.l,arr.filter(r=>r.category===k).length)).join("")}</div>
+   <div class="chips">${fbtn("all","All",arr.length)}${fbtn("open","Waiting for reply",arr.filter(r=>nmNeedsReply(r)&&!r.rect).length)}${Object.entries(NM_CAT).map(([k,c])=>fbtn(k,c.l,arr.filter(r=>r.category===k).length)).join("")}</div>
    <div class="toolbar"><input id="nmq" type="search" placeholder="Search location, comment, person…" value="${esc(nmFilter.q)}" aria-label="Search reports"><button class="btn" id="btnNmCsv">Export CSV</button></div>
    <div class="list">${!nmLoaded?`<div class="empty">Loading reports…</div>`:shown.length?shown.map(r=>`
      <button class="tbrow nmrow" data-nm="${r.id}">
        <div class="tbthumb">${r.photos?.[0]?`<img alt="" data-ph='${esc(JSON.stringify(r.photos[0]))}'>`:""}${r.photos?.length>1?`<span>+${r.photos.length-1}</span>`:""}</div>
-       <div class="tbinfo"><div class="tbdate">${nmPill(r.category)} ${fmtD(r.date)} · ${fmtTime(r.time)}</div>
+       <div class="tbinfo"><div class="tbdate">${nmPill(r.category)} ${nmStatus(r)?`<span class="nmpill ${nmStatus(r)[1]}">${nmStatus(r)[0]}</span> `:""}${fmtD(r.date)} · ${fmtTime(r.time)}</div>${r.sub?`<div class="tk-meta"><b>${esc(nmSubTxt(r))}</b></div>`:""}
          <div class="tbtopic">${esc(r.comment||"")}</div>
          <div class="tk-meta">${esc(r.location||"–")} · by ${esc(r.reporter||"–")}</div></div>
      </button>`).join(""):`<div class="empty">${arr.length?"No reports match your search.":"No reports yet. Tap <b>+ New report</b> to report a near miss, potential accident or good finding."}</div>`}</div>`;
@@ -1698,6 +1708,7 @@ function renderNm(){
 function nmBody(r){return `
    <section class="card"><div class="card-h"><h2>Report details</h2>${nmPill(r.category)}</div><div class="card-b"><div class="kv">
      <div>Category</div><div>${esc(NM_CAT[r.category]?.l||"–")}</div>
+     ${nmNeedsReply(r)?`<div>${NM_TYPE_L[r.category]}</div><div>${esc(nmSubTxt(r)||"–")}</div>`:""}
      <div>Submitted by</div><div>${esc(r.reporter||"–")}</div>
      <div>Date captured</div><div>${fmtD(r.date)}</div>
      <div>Time</div><div>${fmtTime(r.time)||"–"}</div>
@@ -1706,7 +1717,13 @@ function nmBody(r){return `
    </div></div></section>
    <section class="card"><div class="card-h"><h2>Photo</h2><span class="sc">${r.photos?.length||0} photo${r.photos?.length===1?"":"s"}</span></div><div class="card-b" style="padding-top:12px">
      ${r.photos?.length?`<div class="photos tbbig">${r.photos.map(p=>`<div class="ph"><img alt="Report photo" data-ph='${esc(JSON.stringify(p))}'></div>`).join("")}</div>`:`<div class="muted">No photo</div>`}
-   </div></section>`}
+   </div></section>
+   ${nmNeedsReply(r)?`<section class="card" id="nmRectCard"><div class="card-h"><h2>Reply – rectification</h2><span class="nmpill ${nmStatus(r)[1]}">${nmStatus(r)[0]}</span></div><div class="card-b" style="padding-top:12px">
+     ${r.rect?`<div class="kv"><div>Rectified by</div><div>${esc(r.rect.by||"–")}</div><div>Date</div><div>${esc(fmtDT(r.rect.at))}</div>
+       <div>Comment</div><div style="white-space:pre-wrap">${esc(r.rect.comment||"–")}</div>
+       <div>Photo after rectification</div><div>${r.rect.photos?.length?`<div class="photos tbbig">${r.rect.photos.map(p=>`<div class="ph"><img alt="Rectification photo" data-ph='${esc(JSON.stringify(p))}'></div>`).join("")}</div>`:"–"}</div></div>`
+       :`<div class="muted">Waiting for the HSSE team to reply with the rectification.</div>`}
+   </div></section>`:""}`}
 function nmPdfArgs(r){const c=NM_CAT[r.category]?.l||"Report";
   return {brand:"Near Miss & Potential Accident",title:r.location||c,sub:`${esc(c)} · ${fmtD(r.date)} · ${fmtTime(r.time)} · by ${esc(r.reporter||"–")}`,
     body:nmBody(r),footer:`${c} · ${r.location||""}`,filename:`HSSE-${slug(c)}-${r.date}-${(r.time||"").replace(":","")}-${slug(r.location)||"Site"}.pdf`};
@@ -1716,8 +1733,33 @@ function renderNmView(){
   $("#app").innerHTML=`<div class="rep-head"><div><h1>${esc(r.location||"Report")}</h1><div class="muted">${esc(NM_CAT[r.category]?.l||"")} · ${fmtD(r.date)} · ${fmtTime(r.time)} · by ${esc(r.reporter||"–")}</div>${driveChip("nearmiss",r.id)}</div>
      <div class="toolbar"><button class="btn" id="nmBack">All reports</button><button class="btn" id="nmEdit">Edit</button><button class="btn brand" id="nmPdf">Download PDF</button></div></div>${nmBody(r)}`;
   hydratePhotos($("#app"));
+  if(nmNeedsReply(r)&&nmCanReply()){const card=$("#nmRectCard .card-b");const b=document.createElement("div");b.className="toolbar";b.style.marginTop="10px";
+    b.innerHTML=`<button class="btn brand" id="nmReply">${r.rect?"Edit reply":"Reply – rectify"}</button>`;card.appendChild(b);$("#nmReply").onclick=()=>nmReplyForm(r)}
   $("#nmBack").onclick=()=>go("nm");$("#nmEdit").onclick=()=>go("nmedit");
   $("#nmPdf").onclick=()=>makePdf({...nmPdfArgs(curNm),btn:$("#nmPdf")});
+}
+function nmReplyForm(r){
+  const d={photos:[...(r.rect?.photos||[])],comment:r.rect?.comment||""};
+  $("#nmRectCard .card-b").innerHTML=`<div class="grid2">
+     <div class="fld full"><span class="lbl req">Photo after rectification</span><div id="nmr_ph"></div>
+       <div class="q-tools"><button class="small-btn" id="nmr_add">+ Add photo</button><span class="muted" style="font-size:13px">At least 1 photo</span></div></div>
+     <div class="fld full"><label class="req" for="nmr_c">Comment</label><textarea id="nmr_c" rows="3" placeholder="What was done to rectify it?">${esc(d.comment)}</textarea></div>
+     <div class="toolbar full"><span style="flex:1"></span><button class="btn" id="nmr_cancel">Cancel</button><button class="btn brand" id="nmr_save">Save reply</button></div></div>
+     <input type="file" id="nmrFile" accept="image/*" multiple hidden>`;
+  const drawPh=()=>{const box=$("#nmr_ph");box.innerHTML=`<div class="photos">${d.photos.map((p,i)=>`<div class="ph"><img alt="Rectification photo" data-ph='${esc(JSON.stringify(p))}'><button class="rm" data-nmrrm="${i}" aria-label="Remove photo">×</button></div>`).join("")}</div>`;
+    hydratePhotos(box);box.querySelectorAll("[data-nmrrm]").forEach(b=>b.onclick=()=>{d.photos.splice(+b.dataset.nmrrm,1);drawPh()})};
+  drawPh();
+  $("#nmr_add").onclick=()=>{const inp=$("#nmrFile");inp.value="";inp.onchange=async()=>{const files=[...inp.files];if(!files.length)return;const row=$("#nmr_ph .photos");
+    const ph=files.map(()=>{const x=document.createElement("div");x.className="ph loading";row.appendChild(x);return x});
+    for(let i=0;i<files.length;i++){try{d.photos.push(await storePhoto(files[i]))}catch(e){toast("A photo could not be added")}ph[i].remove()}drawPh()};inp.click()};
+  $("#nmr_cancel").onclick=renderNmView;
+  $("#nmr_save").onclick=async()=>{d.comment=$("#nmr_c").value.trim();const miss=[];if(!d.photos.length)miss.push("Photo after rectification – attach at least 1 photo");if(!d.comment)miss.push("Comment");
+    if(miss.length){infoBox("Fill in the required fields",`<ul style="margin:0;padding-left:18px">${miss.map(m=>`<li>${esc(m)}</li>`).join("")}</ul>`);return}
+    const btn=$("#nmr_save");btn.disabled=true;const now=new Date().toISOString();
+    const nr=structuredClone(r);nr.rect={photos:d.photos,comment:d.comment,by:whoName()||"HSSE team",at:now};nr.updatedAt=now;
+    try{await saveNm(nr);curNm=structuredClone(nr);renderNmView();toast("Reply saved – report rectified");driveSend("nearmiss",nr.id)}
+    catch(e){btn.disabled=false;toast("Not saved – check connection")}};
+  $("#nmr_c").focus();
 }
 function renderNmEdit(){
   const r=curNm;if(!r){go("nm");return}
@@ -1726,6 +1768,7 @@ function renderNmEdit(){
    <section class="card"><div class="card-h"><h2>Report</h2></div><div class="card-b"><div class="grid2">
      <div class="fld full"><span class="lbl req" id="nm_catL">Category</span><div class="nmcats" role="group" aria-labelledby="nm_catL">
        ${Object.entries(NM_CAT).map(([k,c])=>`<button type="button" class="${k}" data-setcat="${k}" aria-pressed="${r.category===k}"><span style="color:${c.col}">${ic(c.ic)}</span><span>${c.l}<small>${c.d}</small></span></button>`).join("")}</div></div>
+     <div class="fld full" id="nm_subwrap"></div>
      <div class="fld full"><label class="req" for="nm_by">Name who submit</label><input id="nm_by" value="${esc(r.reporter)}" placeholder="Your name"></div>
      <div class="fld"><label class="req" for="nm_date">Date captured</label><input id="nm_date" type="date" value="${esc(r.date)}"></div>
      <div class="fld"><label class="req" for="nm_time">Time</label><input id="nm_time" type="time" value="${esc(r.time)}"></div>
@@ -1739,7 +1782,13 @@ function renderNmEdit(){
   const drawPh=()=>{const box=$("#nm_ph");box.innerHTML=`<div class="photos">${r.photos.map((p,i)=>`<div class="ph"><img alt="Report photo" data-ph='${esc(JSON.stringify(p))}'><button class="rm" data-nmrm="${i}" aria-label="Remove photo">×</button></div>`).join("")}</div>`;
     hydratePhotos(box);box.querySelectorAll("[data-nmrm]").forEach(b=>b.onclick=()=>{r.photos.splice(+b.dataset.nmrm,1);drawPh()})};
   drawPh();
-  document.querySelectorAll("[data-setcat]").forEach(b=>b.onclick=()=>{r.category=b.dataset.setcat;document.querySelectorAll("[data-setcat]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});
+  const drawSub=()=>{const w=$("#nm_subwrap");const list=NM_SUB[r.category];w.hidden=!list;if(!list){w.innerHTML="";return}
+    w.innerHTML=`<span class="lbl req" id="nm_subL">${NM_TYPE_L[r.category]}</span><div class="chips" role="group" aria-labelledby="nm_subL">${list.map(x=>`<button type="button" class="chipbtn" data-sub="${esc(x)}" aria-pressed="${r.sub===x}">${esc(x)}</button>`).join("")}</div>
+      <input id="nm_subo" value="${esc(r.subOther||"")}" placeholder="Describe the other type" aria-label="Other type" ${r.sub==="Other"?"":"hidden"} style="margin-top:8px">`;
+    w.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>{r.sub=b.dataset.sub;w.querySelectorAll("[data-sub]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));const o=$("#nm_subo");o.hidden=r.sub!=="Other";if(!o.hidden)o.focus()});
+    $("#nm_subo").oninput=e=>{r.subOther=e.target.value}};
+  drawSub();
+  document.querySelectorAll("[data-setcat]").forEach(b=>b.onclick=()=>{const was=r.category;r.category=b.dataset.setcat;document.querySelectorAll("[data-setcat]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));if(was!==r.category){r.sub="";r.subOther=""}drawSub()});
   $("#nm_add").onclick=()=>{const inp=$("#nmFile");inp.value="";inp.onchange=async()=>{
     const files=[...inp.files];if(!files.length)return;const row=$("#nm_ph .photos");
     const ph=files.map(()=>{const d=document.createElement("div");d.className="ph loading";row.appendChild(d);return d});
@@ -1750,7 +1799,8 @@ function renderNmEdit(){
     nms.delete(r.id);driveSend("nearmiss",r.id);try{if(mode==="shared")await db.collection("nearmiss").doc(r.id).delete();else await IDB.set("hsse-nearmiss",[...nms.values()])}catch(e){toast("Could not delete – check your access")}curNm=null;go("nm");toast("Report deleted")});
   $("#nm_save").onclick=async()=>{
     r.reporter=$("#nm_by").value.trim();r.date=$("#nm_date").value;r.time=$("#nm_time").value;r.location=$("#nm_loc").value.trim();r.comment=$("#nm_c").value.trim();
-    const miss=[];if(!r.category)miss.push("Category – near miss, potential accident or good finding");if(!r.reporter)miss.push("Name who submit");if(!r.date)miss.push("Date captured");if(!r.time)miss.push("Time");if(!r.location)miss.push("Location");if(!r.photos.length)miss.push("Photo – attach at least 1 photo");if(!r.comment)miss.push("Comment");
+    if(!NM_SUB[r.category]){r.sub="";r.subOther=""}else{r.subOther=($("#nm_subo")?.value||"").trim();if(r.sub!=="Other")r.subOther=""}
+    const miss=[];if(!r.category)miss.push("Category – near miss, potential accident or good finding");else if(NM_SUB[r.category]&&!r.sub)miss.push(NM_TYPE_L[r.category]);else if(r.sub==="Other"&&!r.subOther)miss.push(`${NM_TYPE_L[r.category]} – describe the other type`);if(!r.reporter)miss.push("Name who submit");if(!r.date)miss.push("Date captured");if(!r.time)miss.push("Time");if(!r.location)miss.push("Location");if(!r.photos.length)miss.push("Photo – attach at least 1 photo");if(!r.comment)miss.push("Comment");
     if(miss.length){infoBox("Fill in the required fields",`<ul style="margin:0;padding-left:18px">${miss.map(m=>`<li>${esc(m)}</li>`).join("")}</ul>`);return}
     if(PUBLIC_NM){submitPublicNm(r,$("#nm_save"));return}
     const wasNew=r._new;delete r._new;r.updatedAt=new Date().toISOString();const btn=$("#nm_save");btn.disabled=true;
@@ -1759,8 +1809,8 @@ function renderNmEdit(){
   };
 }
 function exportNmCsv(){
-  const cols=["Category","Date captured","Time","Submitted by","Location","Comment","Photos"];const cell=v=>`"${String(v??"").replace(/"/g,'""')}"`;
-  const rows=[...nms.values()].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(r=>[NM_CAT[r.category]?.l||"",r.date,r.time,r.reporter,r.location,r.comment,r.photos?.length||0]);
+  const cols=["Category","Type","Status","Date captured","Time","Submitted by","Location","Comment","Photos","Rectification comment","Rectified by","Rectified on"];const cell=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const rows=[...nms.values()].sort((a,b)=>((a.date||"")+(a.time||"")).localeCompare((b.date||"")+(b.time||""))).map(r=>[NM_CAT[r.category]?.l||"",nmSubTxt(r),nmStatus(r)?.[0]||"",r.date,r.time,r.reporter,r.location,r.comment,r.photos?.length||0,r.rect?.comment||"",r.rect?.by||"",r.rect?fmtDT(r.rect.at):""]);
   save(`hsse-near-miss-${localDT(new Date()).slice(0,10)}.csv`,[cols,...rows].map(r=>r.map(cell).join(",")).join("\r\n"));
 }
 /* ============ SIGN-IN + GOOGLE DRIVE (GitHub address) ============ */
@@ -1888,8 +1938,8 @@ async function buildDrivePayload0(type,id){
   if(type==="nearmiss"){
     const r=nms.get(id);if(!r)return {type,id,deleted:true};const args=nmPdfArgs(r);const pdf=await makePdf({...args,blobOnly:true});
     return {type,id,month:month(r.date),folderName:`${r.date} ${(r.time||"").replace(":","")} ${NM_CAT[r.category]?.l||""} ${r.location||""}`.replace(/\s+/g," ").trim(),pdf:{name:args.filename,data:await blobToB64(pdf)},
-      photos:await photoPayload([[NM_CAT[r.category]?.l||"Photo",r.photos]]),
-      row:[["Category",NM_CAT[r.category]?.l||""],["Date captured",r.date],["Time",r.time],["Submitted by",r.reporter],["Location",r.location],["Comment",r.comment],["Photos",r.photos?.length||0]].map(([k,v])=>[k,sheetSafe(v)])};
+      photos:await photoPayload([[NM_CAT[r.category]?.l||"Photo",r.photos],["Rectified",r.rect?.photos]]),
+      row:[["Status",nmStatus(r)?.[0]||""],["Category",NM_CAT[r.category]?.l||""],["Type",nmSubTxt(r)],["Date captured",r.date],["Time",r.time],["Submitted by",r.reporter],["Location",r.location],["Comment",r.comment],["Photos",r.photos?.length||0],["Rectification comment",r.rect?.comment||""],["Rectified by",r.rect?.by||""],["Rectified on",r.rect?fmtDT(r.rect.at):""],["Rectification photos",r.rect?.photos?.length||0]].map(([k,v])=>[k,sheetSafe(v)])};
   }
   if(type==="toolbox"){
     const t=tbs.get(id);if(!t)return {type,id,deleted:true};const args=tbPdfArgs(t);const pdf=await makePdf({...args,blobOnly:true});

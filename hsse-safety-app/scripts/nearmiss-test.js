@@ -18,7 +18,7 @@ const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[
  ok('Date and time are filled with now',!!(await M.p.inputValue('#nm_date'))&&!!(await M.p.inputValue('#nm_time')));
  await M.p.fill('#nm_by','');await M.p.click('#nm_save');const mt=await M.p.textContent('#modal');
  ok('Submit checks every required field',['Category','Name who submit','Location','Photo','Comment'].every(x=>mt.includes(x)),mt.replace(/\s+/g,' ').slice(0,200));await M.p.click('#mOk');
- await M.p.fill('#nm_by','Masitah');await M.p.click('[data-setcat="PA"]');await M.p.click('[data-setcat="NM"]');
+ await M.p.fill('#nm_by','Masitah');await M.p.click('[data-setcat="PA"]');await M.p.click('#nm_subwrap [data-sub] >> nth=0');await M.p.click('[data-setcat="NM"]');await M.p.click('#nm_subwrap [data-sub] >> nth=0');
  ok('Only one category selected',(await M.p.getAttribute('[data-setcat="NM"]','aria-pressed'))==='true'&&(await M.p.getAttribute('[data-setcat="PA"]','aria-pressed'))==='false');
  await M.p.fill('#nm_loc','PS Karak – canopy area');await M.p.fill('#nm_c','Loose ladder nearly fell on worker');
  const [fc]=await Promise.all([M.p.waitForEvent('filechooser'),M.p.click('#nm_add')]);await fc.setFiles(QA+'/big2.jpg');await M.p.waitForTimeout(2500);
@@ -41,7 +41,7 @@ const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[
  ok('Safety calendar legend has Near miss report',(await S.p.textContent('#calCard')).includes('Near miss report'));
  await S.p.click('.side [data-tab="nm"]');await S.p.locator('[data-nm]',{hasText:'PS Karak'}).click();await S.p.waitForTimeout(2500);
  ok('Other member sees the report with photo',(await S.p.textContent('#app')).includes('Loose ladder')&&await S.p.evaluate(()=>[...document.querySelectorAll('.ph img')].some(i=>i.naturalWidth>0)));
- await S.p.click('#nmEdit');await S.p.click('[data-setcat="PA"]');await S.p.click('#nm_save');await S.p.waitForTimeout(300);await idle(S.p);
+ await S.p.click('#nmEdit');await S.p.click('[data-setcat="PA"]');await S.p.click('#nm_subwrap [data-sub] >> nth=0');await S.p.click('#nm_save');await S.p.waitForTimeout(300);await idle(S.p);
  await M.p.evaluate(async()=>{await pullSync()});await M.p.evaluate(()=>{nmFilter={q:"",cat:"PA"};go("nm")});ok('Edit syncs back to the phone',(await M.p.textContent('.list')).includes('PS Karak'));
  const [csv]=await Promise.all([S.p.waitForEvent('download'),S.p.evaluate(()=>{go("nm");document.querySelector('#btnNmCsv').click()})]);const ct=fs.readFileSync(await csv.path(),'utf8');
  ok('CSV export',ct.startsWith('"Category"')&&ct.includes('Potential accident')&&ct.includes('Good finding'));
